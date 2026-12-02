@@ -40,7 +40,7 @@
   "batchPath": "batch/drive/v2",
   "description": "The Google Drive API allows clients to access resources from Google Drive.",
   "discoveryVersion": "v1",
-  "documentationLink": "https://developers.google.com/drive/",
+  "documentationLink": "https://developers.google.com/workspace/drive/",
   "icons": {
     "x16": "http://www.google.com/images/icons/product/search-16.gif",
     "x32": "http://www.google.com/images/icons/product/search-32.gif"
@@ -1134,7 +1134,7 @@
           ]
         },
         "list": {
-          "description": " Lists the user's shared drives. This method accepts the `q` parameter, which is a search query combining one or more search terms. For more information, see the [Search for shared drives](/drive/api/guides/search-shareddrives) guide.",
+          "description": " Lists the user's shared drives. This method accepts the `q` parameter, which is a search query combining one or more search terms. For more information, see the [Search for shared drives](https://developers.google.com/workspace/drive/api/guides/search-shareddrives) guide.",
           "flatPath": "drives",
           "httpMethod": "GET",
           "id": "drive.drives.list",
@@ -1316,14 +1316,14 @@
             },
             "visibility": {
               "default": "DEFAULT",
-              "description": "The visibility of the new file. This parameter is only relevant when the source is not a native Google Doc and convert=false.",
+              "description": "The visibility of the new file. Permissions are still inherited from parent folders. This parameter is only relevant when the source is not a Google Doc file and when `convert=false`.",
               "enum": [
                 "DEFAULT",
                 "PRIVATE"
               ],
               "enumDescriptions": [
-                "The visibility of the new file is determined by the user's default visibility/sharing policies.",
-                "The new file will be visible to only the owner."
+                "The visibility of the new file is determined by the user's default visibility or sharing policies.",
+                "The user's default visibility or sharing policies are ignored, and the new file is only visible to the owner and any users with permissions inherited from the parent folder."
               ],
               "location": "query",
               "type": "string"
@@ -1445,6 +1445,32 @@
           "supportsMediaDownload": true,
           "useMediaDownloadService": true
         },
+        "generateCseToken": {
+          "description": "Generates a CSE token which can be used to create or update CSE files.",
+          "flatPath": "files/generateCseToken",
+          "httpMethod": "GET",
+          "id": "drive.files.generateCseToken",
+          "parameterOrder": [],
+          "parameters": {
+            "fileId": {
+              "description": "The ID of the file for which the JWT should be generated. If not provided, an id will be generated.",
+              "location": "query",
+              "type": "string"
+            },
+            "parent": {
+              "description": "The ID of the expected parent of the file. Used when generating a JWT for a new CSE file. If specified, the parent will be fetched, and if the parent is a shared drive item, the shared drive's policy will be used to determine the KACLS that should be used. It is invalid to specify both file_id and parent in a single request.",
+              "location": "query",
+              "type": "string"
+            }
+          },
+          "path": "files/generateCseToken",
+          "response": {
+            "$ref": "GenerateCseTokenResponse"
+          },
+          "scopes": [
+            "https://www.googleapis.com/auth/drive"
+          ]
+        },
         "generateIds": {
           "description": "Generates a set of file IDs which can be provided in insert or copy requests.",
           "flatPath": "files/generateIds",
@@ -1485,7 +1511,7 @@
           ]
         },
         "get": {
-          "description": " Gets a file's metadata or content by ID. If you provide the URL parameter `alt=media`, then the response includes the file contents in the response body. Downloading content with `alt=media` only works if the file is stored in Drive. To download Google Docs, Sheets, and Slides use [`files.export`](/drive/api/reference/rest/v2/files/export) instead. For more information, see [Download & export files](/drive/api/guides/manage-downloads).",
+          "description": " Gets a file's metadata or content by ID. If you provide the URL parameter `alt=media`, then the response includes the file contents in the response body. Downloading content with `alt=media` only works if the file is stored in Drive. To download Google Docs, Sheets, and Slides use [`files.export`](https://developers.google.com/workspace/drive/api/reference/rest/v2/files/export) instead. For more information, see [Download & export files](https://developers.google.com/workspace/drive/api/guides/manage-downloads).",
           "flatPath": "files/{fileId}",
           "httpMethod": "GET",
           "id": "drive.files.get",
@@ -1574,7 +1600,7 @@
           "useMediaDownloadService": true
         },
         "insert": {
-          "description": " Inserts a new file. This method supports an */upload* URI and accepts uploaded media with the following characteristics: - *Maximum file size:* 5,120 GB - *Accepted Media MIME types:*`*/*` Note: Specify a valid MIME type, rather than the literal `*/*` value. The literal `*/*` is only used to indicate that any valid MIME type can be uploaded. For more information on uploading files, see [Upload file data](/drive/api/guides/manage-uploads). Apps creating shortcuts with `files.insert` must specify the MIME type `application/vnd.google-apps.shortcut`. Apps should specify a file extension in the `title` property when inserting files with the API. For example, an operation to insert a JPEG file should specify something like `\"title\": \"cat.jpg\"` in the metadata. Subsequent `GET` requests include the read-only `fileExtension` property populated with the extension originally specified in the `title` property. When a Google Drive user requests to download a file, or when the file is downloaded through the sync client, Drive builds a full filename (with extension) based on the title. In cases where the extension is missing, Drive attempts to determine the extension based on the file's MIME type.",
+          "description": " Inserts a new file. This method supports an */upload* URI and accepts uploaded media with the following characteristics: - *Maximum file size:* 5,120 GB - *Accepted Media MIME types:*`*/*` Note: Specify a valid MIME type, rather than the literal `*/*` value. The literal `*/*` is only used to indicate that any valid MIME type can be uploaded. For more information on uploading files, see [Upload file data](https://developers.google.com/workspace/drive/api/guides/manage-uploads). Apps creating shortcuts with `files.insert` must specify the MIME type `application/vnd.google-apps.shortcut`. Apps should specify a file extension in the `title` property when inserting files with the API. For example, an operation to insert a JPEG file should specify something like `\"title\": \"cat.jpg\"` in the metadata. Subsequent `GET` requests include the read-only `fileExtension` property populated with the extension originally specified in the `title` property. When a Google Drive user requests to download a file, or when the file is downloaded through the sync client, Drive builds a full filename (with extension) based on the title. In cases where the extension is missing, Drive attempts to determine the extension based on the file's MIME type.",
           "flatPath": "files",
           "httpMethod": "POST",
           "id": "drive.files.insert",
@@ -1667,14 +1693,14 @@
             },
             "visibility": {
               "default": "DEFAULT",
-              "description": "The visibility of the new file. This parameter is only relevant when convert=false.",
+              "description": "The visibility of the new file. Permissions are still inherited from parent folders. This parameter is only relevant when `convert=false`.",
               "enum": [
                 "DEFAULT",
                 "PRIVATE"
               ],
               "enumDescriptions": [
-                "The visibility of the new file is determined by the user's default visibility/sharing policies.",
-                "The new file will be visible to only the owner."
+                "The visibility of the new file is determined by the user's default visibility or sharing policies.",
+                "The user's default visibility or sharing policies are ignored, and the new file is only visible to the owner and any users with permissions inherited from the parent folder."
               ],
               "location": "query",
               "type": "string"
@@ -1696,7 +1722,7 @@
           "supportsMediaUpload": true
         },
         "list": {
-          "description": " Lists the user's files. This method accepts the `q` parameter, which is a search query combining one or more search terms. For more information, see the [Search for files & folders](/drive/api/guides/search-files) guide. *Note:* This method returns *all* files by default, including trashed files. If you don't want trashed files to appear in the list, use the `trashed=false` query parameter to remove trashed files from the results.",
+          "description": " Lists the user's files. For more information, see [Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files). This method accepts the `q` parameter, which is a search query combining one or more search terms. This method returns *all* files by default, including trashed files. If you don't want trashed files to appear in the list, use the `trashed=false` query parameter to remove trashed files from the results.",
           "flatPath": "files",
           "httpMethod": "GET",
           "id": "drive.files.list",
@@ -1758,7 +1784,7 @@
               "type": "integer"
             },
             "orderBy": {
-              "description": "A comma-separated list of sort keys. Valid keys are `createdDate`, `folder`, `lastViewedByMeDate`, `modifiedByMeDate`, `modifiedDate`, `quotaBytesUsed`, `recency`, `sharedWithMeDate`, `starred`, `title`, and `title_natural`. Each key sorts ascending by default, but may be reversed with the `desc` modifier. Example usage: ?orderBy=folder,modifiedDate desc,title. Please note that there is a current limitation for users with approximately one million files in which the requested sort order is ignored.",
+              "description": "A comma-separated list of sort keys. Valid keys are: * `createdDate`: When the file was created. * `folder`: The folder ID. This field is sorted using alphabetical ordering. * `lastViewedByMeDate`: The last time the file was viewed by the user. * `modifiedByMeDate`: The last time the file was modified by the user. * `modifiedDate`: The last time the file was modified by anyone. * `quotaBytesUsed`: The number of storage quota bytes used by the file. * `recency`: The most recent timestamp from the file's date-time fields. * `sharedWithMeDate`: When the file was shared with the user, if applicable. * `starred`: Whether the user has starred the file. * `title`: The title of the file. This field is sorted using alphabetical ordering, so 1, 12, 2, 22. * `title_natural`: The title of the file. This field is sorted using natural sort ordering, so 1, 2, 12, 22. Each key sorts ascending by default, but can be reversed with the 'desc' modifier. Example usage: `?orderBy=folder,modifiedDate desc,title`. Note that there's a current limitation for users with approximately one million files in which the requested sort order is ignored.",
               "location": "query",
               "type": "string"
             },
@@ -2202,7 +2228,7 @@
           ]
         },
         "update": {
-          "description": " Updates a file's metadata and/or content. When calling this method, only populate fields in the request that you want to modify. When updating fields, some fields might be changed automatically, such as `modifiedDate`. This method supports patch semantics. This method supports an */upload* URI and accepts uploaded media with the following characteristics: - *Maximum file size:* 5,120 GB - *Accepted Media MIME types:*`*/*` Note: Specify a valid MIME type, rather than the literal `*/*` value. The literal `*/*` is only used to indicate that any valid MIME type can be uploaded. For more information on uploading files, see [Upload file data](/drive/api/guides/manage-uploads).",
+          "description": " Updates a file's metadata, content, or both. When calling this method, only populate fields in the request that you want to modify. When updating fields, some fields might be changed automatically, such as `modifiedDate`. This method supports patch semantics. This method supports an */upload* URI and accepts uploaded media with the following characteristics: - *Maximum file size:* 5,120 GB - *Accepted Media MIME types:* `*/*` (Specify a valid MIME type, rather than the literal `*/*` value. The literal `*/*` is only used to indicate that any valid MIME type can be uploaded. For more information, see [Google Workspace and Google Drive supported MIME types](https://developers.google.com/workspace/drive/api/guides/mime-types).) For more information on uploading files, see [Upload file data](https://developers.google.com/workspace/drive/api/guides/manage-uploads).",
           "flatPath": "files/{fileId}",
           "httpMethod": "PUT",
           "id": "drive.files.update",
@@ -2623,7 +2649,7 @@
     "permissions": {
       "methods": {
         "delete": {
-          "description": "Deletes a permission from a file or shared drive. **Warning:** Concurrent permissions operations on the same file are not supported; only the last update is applied.",
+          "description": "Deletes a permission from a file or shared drive. **Warning:** Concurrent permission modifications (such as update or delete) on the same file, folder, or shared drive aren't supported across any users or clients; only the last update is applied.",
           "flatPath": "files/{fileId}/permissions/{permissionId}",
           "httpMethod": "DELETE",
           "id": "drive.permissions.delete",
@@ -2632,6 +2658,13 @@
             "permissionId"
           ],
           "parameters": {
+            "enforceExpansiveAccess": {
+              "default": "false",
+              "deprecated": true,
+              "description": "Deprecated: All requests use the expansive access rules.",
+              "location": "query",
+              "type": "boolean"
+            },
             "fileId": {
               "description": "The ID for the file or shared drive.",
               "location": "path",
@@ -2758,7 +2791,7 @@
           ]
         },
         "insert": {
-          "description": "Inserts a permission for a file or shared drive. **Warning:** Concurrent permissions operations on the same file are not supported; only the last update is applied.",
+          "description": "Inserts a permission for a file or shared drive. **Warning:** Concurrent permission modifications (such as update or delete) on the same file, folder, or shared drive aren't supported across any users or clients; only the last update is applied.",
           "flatPath": "files/{fileId}/permissions",
           "httpMethod": "POST",
           "id": "drive.permissions.insert",
@@ -2770,6 +2803,13 @@
               "description": "A plain text custom message to include in notification emails.",
               "location": "query",
               "type": "string"
+            },
+            "enforceExpansiveAccess": {
+              "default": "false",
+              "deprecated": true,
+              "description": "Deprecated: All requests use the expansive access rules.",
+              "location": "query",
+              "type": "boolean"
             },
             "enforceSingleParent": {
               "default": "false",
@@ -2896,7 +2936,7 @@
           ]
         },
         "patch": {
-          "description": "Updates a permission using patch semantics. **Warning:** Concurrent permissions operations on the same file are not supported; only the last update is applied.",
+          "description": "Updates a permission using patch semantics. **Warning:** Concurrent permission modifications (such as update or delete) on the same file, folder, or shared drive aren't supported across any users or clients; only the last update is applied.",
           "flatPath": "files/{fileId}/permissions/{permissionId}",
           "httpMethod": "PATCH",
           "id": "drive.permissions.patch",
@@ -2905,6 +2945,13 @@
             "permissionId"
           ],
           "parameters": {
+            "enforceExpansiveAccess": {
+              "default": "false",
+              "deprecated": true,
+              "description": "Deprecated: All requests use the expansive access rules.",
+              "location": "query",
+              "type": "boolean"
+            },
             "fileId": {
               "description": "The ID for the file or shared drive.",
               "location": "path",
@@ -2962,7 +3009,7 @@
           ]
         },
         "update": {
-          "description": "Updates a permission. **Warning:** Concurrent permissions operations on the same file are not supported; only the last update is applied.",
+          "description": "Updates a permission. **Warning:** Concurrent permission modifications (such as update or delete) on the same file, folder, or shared drive aren't supported across any users or clients; only the last update is applied.",
           "flatPath": "files/{fileId}/permissions/{permissionId}",
           "httpMethod": "PUT",
           "id": "drive.permissions.update",
@@ -2971,6 +3018,13 @@
             "permissionId"
           ],
           "parameters": {
+            "enforceExpansiveAccess": {
+              "default": "false",
+              "deprecated": true,
+              "description": "Deprecated: All requests use the expansive access rules.",
+              "location": "query",
+              "type": "boolean"
+            },
             "fileId": {
               "description": "The ID for the file or shared drive.",
               "location": "path",
@@ -3592,7 +3646,7 @@
           ]
         },
         "list": {
-          "description": "Lists a file's revisions.",
+          "description": "Lists a file's revisions. **Important:** The list of revisions returned by this method might be incomplete for files with a large revision history, including frequently edited Google Docs, Sheets, and Slides. Older revisions might be omitted from the response, meaning the first revision returned may not be the oldest existing revision. The revision history visible in the Workspace editor user interface might be more complete than the list returned by the API.",
           "flatPath": "files/{fileId}/revisions",
           "httpMethod": "GET",
           "id": "drive.revisions.list",
@@ -3869,7 +3923,7 @@
       }
     }
   },
-  "revision": "20240722",
+  "revision": "20260916",
   "rootUrl": "https://www.googleapis.com/",
   "schemas": {
     "About": {
@@ -3919,7 +3973,8 @@
           "type": "boolean"
         },
         "domainSharingPolicy": {
-          "description": "The domain sharing policy for the current user. Possible values are: * `allowed` * `allowedWithWarning` * `incomingOnly` * `disallowed`",
+          "deprecated": true,
+          "description": "Deprecated: Does not granularly represent allowlisted domains or Trust Rules. The domain sharing policy for the current user. Possible values are: * `allowed` * `allowedWithWarning` * `incomingOnly` * `disallowed` Note that if the user is enrolled in Trust Rules, `disallowed` will always be returned. If sharing is restricted to allowlisted domains, either `incomingOnly` or `allowedWithWarning` will be returned, depending on whether receiving files from outside the allowlisted domains is permitted.",
           "type": "string"
         },
         "driveThemes": {
@@ -4536,20 +4591,35 @@
       },
       "type": "object"
     },
+    "ClientEncryptionDetails": {
+      "description": "Details about the client-side encryption applied to the file.",
+      "id": "ClientEncryptionDetails",
+      "properties": {
+        "decryptionMetadata": {
+          "$ref": "DecryptionMetadata",
+          "description": "The metadata used for client-side operations."
+        },
+        "encryptionState": {
+          "description": "The encryption state of the file. The values expected here are: - encrypted - unencrypted ",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "Comment": {
-      "description": "A comment on a file in Google Drive. Some resource methods (such as `comments.update`) require a `commentId`. Use the `comments.list` method to retrieve the ID for a comment in a file.",
+      "description": "A comment on a file in Google Drive.",
       "id": "Comment",
       "properties": {
         "anchor": {
-          "description": "A region of the document represented as a JSON string. For details on defining anchor properties, refer to [Add comments and replies](https://developers.google.com/drive/api/v2/manage-comments).",
+          "description": "A region of the document represented as a JSON string. For details on defining anchor properties, refer to [Manage comments and replies](https://developers.google.com/workspace/drive/api/v3/manage-comments).",
           "type": "string"
         },
         "author": {
           "$ref": "User",
-          "description": "Output only. The author of the comment. The author's email address and permission ID will not be populated."
+          "description": "The user who wrote this comment."
         },
         "commentId": {
-          "description": "Output only. The ID of the comment.",
+          "description": "The ID of the comment.",
           "type": "string"
         },
         "content": {
@@ -4564,7 +4634,7 @@
           "type": "string"
         },
         "context": {
-          "description": "The context of the file which is being commented on.",
+          "description": "Context of a file which is being commented on.",
           "properties": {
             "type": {
               "description": "The MIME type of the context snippet.",
@@ -4583,24 +4653,24 @@
           "type": "string"
         },
         "deleted": {
-          "description": "Output only. Whether this comment has been deleted. If a comment has been deleted the content will be cleared and this will only represent a comment that once existed.",
+          "description": "Whether this comment has been deleted. If a comment has been deleted the content will be cleared and this will only represent a comment that once existed.",
           "type": "boolean"
         },
         "fileId": {
-          "description": "Output only. The file which this comment is addressing.",
+          "description": "The file which this comment is addressing.",
           "type": "string"
         },
         "fileTitle": {
-          "description": "Output only. The title of the file which this comment is addressing.",
+          "description": "The title of the file which this comment is addressing.",
           "type": "string"
         },
         "htmlContent": {
-          "description": "Output only. HTML formatted content for this comment.",
+          "description": "HTML formatted content for this comment.",
           "type": "string"
         },
         "kind": {
           "default": "drive#comment",
-          "description": "Output only. This is always `drive#comment`.",
+          "description": "This is always drive#comment.",
           "type": "string"
         },
         "modifiedDate": {
@@ -4609,18 +4679,18 @@
           "type": "string"
         },
         "replies": {
-          "description": "Output only. Replies to this post.",
+          "description": "Replies to this post.",
           "items": {
             "$ref": "CommentReply"
           },
           "type": "array"
         },
         "selfLink": {
-          "description": "Output only. A link back to this comment.",
+          "description": "A link back to this comment.",
           "type": "string"
         },
         "status": {
-          "description": "Output only. The status of this comment. Status can be changed by posting a reply to a comment with the desired status. * `open` - The comment is still open. * `resolved` - The comment has been resolved by one of its replies.",
+          "description": "The status of this comment. Status can be changed by posting a reply to a comment with the desired status. Possible values are: * `open` - The comment is still open. * `resolved` - The comment has been resolved by one of its replies.",
           "type": "string"
         }
       },
@@ -4639,7 +4709,7 @@
         },
         "kind": {
           "default": "drive#commentList",
-          "description": "This is always `drive#commentList`.",
+          "description": "This is always drive#commentList.",
           "type": "string"
         },
         "nextLink": {
@@ -4658,12 +4728,12 @@
       "type": "object"
     },
     "CommentReply": {
-      "description": "A comment on a file in Google Drive. Some resource methods (such as `replies.update`) require a `replyId`. Use the `replies.list` method to retrieve the ID for a reply.",
+      "description": "A reply to a comment on a file in Google Drive.",
       "id": "CommentReply",
       "properties": {
         "author": {
           "$ref": "User",
-          "description": "Output only. The author of the reply. The author's email address and permission ID will not be populated."
+          "description": "The user who wrote this reply."
         },
         "content": {
           "annotations": {
@@ -4681,16 +4751,16 @@
           "type": "string"
         },
         "deleted": {
-          "description": "Output only. Whether this reply has been deleted. If a reply has been deleted the content will be cleared and this will only represent a reply that once existed.",
+          "description": "Whether this reply has been deleted. If a reply has been deleted the content will be cleared and this will only represent a reply that once existed.",
           "type": "boolean"
         },
         "htmlContent": {
-          "description": "Output only. HTML formatted content for this reply.",
+          "description": "HTML formatted content for this reply.",
           "type": "string"
         },
         "kind": {
           "default": "drive#commentReply",
-          "description": "Output only. This is always `drive#commentReply`.",
+          "description": "This is always drive#commentReply.",
           "type": "string"
         },
         "modifiedDate": {
@@ -4699,11 +4769,11 @@
           "type": "string"
         },
         "replyId": {
-          "description": "Output only. The ID of the reply.",
+          "description": "The ID of the reply.",
           "type": "string"
         },
         "verb": {
-          "description": "The action this reply performed to the parent comment. When creating a new reply this is the action to be perform to the parent comment. Possible values are: * `resolve` - To resolve a comment. * `reopen` - To reopen (un-resolve) a comment.",
+          "description": "The action this reply performed to the parent comment. When creating a new reply this is the action to be perform tSo the parent comment. Possible values are: * `resolve` - To resolve a comment. * `reopen` - To reopen (un-resolve) a comment.",
           "type": "string"
         }
       },
@@ -4771,6 +4841,42 @@
         },
         "type": {
           "description": "Output only. The type of the content restriction. Currently the only possible value is `globalContentRestriction`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DecryptionMetadata": {
+      "description": "Representation of the CSE DecryptionMetadata.",
+      "id": "DecryptionMetadata",
+      "properties": {
+        "aes256GcmChunkSize": {
+          "description": "Chunk size used if content was encrypted with the AES 256 GCM Cipher. Possible values are: - default - small ",
+          "type": "string"
+        },
+        "encryptionResourceKeyHash": {
+          "description": "The URL-safe Base64 encoded HMAC-SHA256 digest of the resource metadata with its DEK (Data Encryption Key); see https://developers.google.com/workspace/cse/reference",
+          "type": "string"
+        },
+        "jwt": {
+          "description": "The signed JSON Web Token (JWT) which can be used to authorize the requesting user with the Key ACL Service (KACLS). The JWT asserts that the requesting user has at least read permissions on the file.",
+          "type": "string"
+        },
+        "kaclsId": {
+          "description": "The ID of the KACLS (Key ACL Service) used to encrypt the file.",
+          "format": "int64",
+          "type": "string"
+        },
+        "kaclsName": {
+          "description": "The name of the KACLS (Key ACL Service) used to encrypt the file.",
+          "type": "string"
+        },
+        "keyFormat": {
+          "description": "Key format for the unwrapped key. Must be `tinkAesGcmKey`.",
+          "type": "string"
+        },
+        "wrappedKey": {
+          "description": "The URL-safe Base64 encoded wrapped key used to encrypt the contents of the file.",
           "type": "string"
         }
       },
@@ -5056,12 +5162,22 @@
               "description": "Output only. Whether the current user can delete children of this folder. This is false when the item is not a folder. Only populated for items in shared drives.",
               "type": "boolean"
             },
+            "canDisableInheritedPermissions": {
+              "description": "Output only. Whether a user can disable inherited permissions.",
+              "readOnly": true,
+              "type": "boolean"
+            },
             "canDownload": {
               "description": "Output only. Whether the current user can download this file.",
               "type": "boolean"
             },
             "canEdit": {
               "description": "Output only. Whether the current user can edit this file. Other factors may limit the type of changes a user can make to a file. For example, see `canChangeCopyRequiresWriterPermission` or `canModifyContent`.",
+              "type": "boolean"
+            },
+            "canEnableInheritedPermissions": {
+              "description": "Output only. Whether a user can re-enable inherited permissions.",
+              "readOnly": true,
               "type": "boolean"
             },
             "canListChildren": {
@@ -5186,6 +5302,10 @@
             }
           },
           "type": "object"
+        },
+        "clientEncryptionDetails": {
+          "$ref": "ClientEncryptionDetails",
+          "description": "Client Side Encryption related details. Contains details about the encryption state of the file and details regarding the encryption mechanism that clients need to use when decrypting the contents of this item. This will only be present on files and not on folders or shortcuts."
         },
         "contentRestrictions": {
           "description": "Restrictions for accessing the content of the file. Only populated if such a restriction exists.",
@@ -5413,6 +5533,10 @@
           },
           "type": "object"
         },
+        "inheritedPermissionsDisabled": {
+          "description": "Whether this file has inherited permissions disabled. Inherited permissions are enabled by default.",
+          "type": "boolean"
+        },
         "isAppAuthorized": {
           "description": "Output only. Whether the file was created or opened by the requesting app.",
           "type": "boolean"
@@ -5469,7 +5593,7 @@
         },
         "lastModifyingUser": {
           "$ref": "User",
-          "description": "Output only. The last user to modify this file."
+          "description": "Output only. The last user to modify this file. This field is only populated when the last modification was performed by a signed-in user."
         },
         "lastModifyingUserName": {
           "description": "Output only. Name of the last user to modify this file.",
@@ -5547,7 +5671,7 @@
           "type": "array"
         },
         "parents": {
-          "description": "Collection of parent folders which contain this file. If not specified as part of an insert request, the file will be placed directly in the user's My Drive folder. If not specified as part of a copy request, the file will inherit any discoverable parents of the source file. Update requests can also use the `addParents` and `removeParents` parameters to modify the parents list.",
+          "description": "The ID of the parent folder containing the file. A file can only have one parent folder; specifying multiple parents isn't supported. If not specified as part of an insert request, the file is placed directly in the user's My Drive folder. If not specified as part of a copy request, the file inherits any discoverable parent of the source file. Update requests must use the `addParents` and `removeParents` parameters to modify the parents list.",
           "items": {
             "$ref": "ParentReference"
           },
@@ -5659,7 +5783,7 @@
           "type": "object"
         },
         "thumbnailLink": {
-          "description": "Output only. A short-lived link to the file's thumbnail, if available. Typically lasts on the order of hours. Only populated when the requesting app can access the file's content. If the file isn't shared publicly, the URL returned in `Files.thumbnailLink` must be fetched using a credentialed request.",
+          "description": "Output only. A short-lived link to the file's thumbnail, if available. Typically lasts on the order of hours. Not intended for direct usage on web applications due to [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS), consider using a proxy server. Only populated when the requesting app can access the file's content. If the file isn't shared publicly, the URL returned in `Files.thumbnailLink` must be fetched using a credentialed request.",
           "type": "string"
         },
         "thumbnailVersion": {
@@ -5759,6 +5883,34 @@
         },
         "selfLink": {
           "description": "A link back to this list.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GenerateCseTokenResponse": {
+      "description": "JWT and associated metadata used to generate CSE files.",
+      "id": "GenerateCseTokenResponse",
+      "properties": {
+        "currentKaclsId": {
+          "description": "The current Key ACL Service (KACLS) ID associated with the JWT.",
+          "format": "int64",
+          "type": "string"
+        },
+        "currentKaclsName": {
+          "description": "Name of the KACLs that the returned KACLs ID points to.",
+          "type": "string"
+        },
+        "fileId": {
+          "description": "The fileId for which the JWT was generated.",
+          "type": "string"
+        },
+        "jwt": {
+          "description": "The signed JSON Web Token (JWT) for the file.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Output only. Identifies what kind of resource this is. Value: the fixed string `\"drive#generateCseTokenResponse\"`.",
           "type": "string"
         }
       },
@@ -6049,7 +6201,7 @@
       "type": "object"
     },
     "ParentReference": {
-      "description": "A reference to a file's parent. Some resource methods (such as `parents.get`) require a `parentId`. Use the `parents.list` method to retrieve the ID for a parent.",
+      "description": "A reference to a file's parent. A file can only have one parent folder; specifying multiple parents isn't supported. Some resource methods (such as `parents.get`) require a `parentId`. Use the `parents.list` method to retrieve the ID for a parent.",
       "id": "ParentReference",
       "properties": {
         "id": {
@@ -6122,6 +6274,10 @@
           "description": "The ID of the user this permission refers to, and identical to the `permissionId` in the About and Files resources. When making a `drive.permissions.insert` request, exactly one of the `id` or `value` fields must be specified unless the permission type is `anyone`, in which case both `id` and `value` are ignored.",
           "type": "string"
         },
+        "inheritedPermissionsDisabled": {
+          "description": "When true, only organizers, owners, and users with permissions added directly on the item can access it.",
+          "type": "boolean"
+        },
         "kind": {
           "default": "drive#permission",
           "description": "Output only. This is always `drive#permission`.",
@@ -6136,7 +6292,7 @@
           "type": "boolean"
         },
         "permissionDetails": {
-          "description": "Output only. Details of whether the permissions on this shared drive item are inherited or directly on this item. This is an output-only field which is present only for shared drive items.",
+          "description": "Output only. Details of whether the permissions on this item are inherited or directly on this item.",
           "items": {
             "properties": {
               "additionalRoles": {
@@ -6147,11 +6303,11 @@
                 "type": "array"
               },
               "inherited": {
-                "description": "Output only. Whether this permission is inherited. This field is always populated. This is an output-only field.",
+                "description": "Output only. Whether this permission is inherited. This field is always populated.",
                 "type": "boolean"
               },
               "inheritedFrom": {
-                "description": "Output only. The ID of the item from which this permission is inherited. This is an output-only field.",
+                "description": "Output only. The ID of the item from which this permission is inherited. This is only populated for items in shared drives.",
                 "type": "string"
               },
               "permissionType": {
@@ -6238,7 +6394,7 @@
           "type": "string"
         },
         "view": {
-          "description": "Indicates the view for this permission. Only populated for permissions that belong to a view. `published` is the only supported value.",
+          "description": "Indicates the view for this permission. Only populated for permissions that belong to a view. published and metadata are the only supported values. - published: The permission's role is published_reader. - metadata: The item is only visible to the metadata view because the item has limited access and the scope has at least read access to the parent. Note: The metadata view is currently only supported on folders. ",
           "type": "string"
         },
         "withLink": {
@@ -6394,7 +6550,7 @@
         },
         "lastModifyingUser": {
           "$ref": "User",
-          "description": "Output only. The last user to modify this revision."
+          "description": "Output only. The last user to modify this revision. This field is only populated when the last modification was performed by a signed-in user."
         },
         "lastModifyingUserName": {
           "description": "Output only. Name of the last user to modify this revision.",
@@ -6430,7 +6586,7 @@
           "type": "boolean"
         },
         "publishedLink": {
-          "description": "Output only. A link to the published revision. This is only populated for Google Sites files.",
+          "description": "Output only. A link to the published revision. This is only populated for Docs Editors files.",
           "type": "string"
         },
         "publishedOutsideDomain": {
@@ -6707,33 +6863,40 @@
       "properties": {
         "displayName": {
           "description": "Output only. A plain text displayable name for this user.",
+          "readOnly": true,
           "type": "string"
         },
         "emailAddress": {
-          "description": "Output only. The email address of the user.",
+          "description": "Output only. The email address of the user. This may not be present in certain contexts if the user has not made their email address visible to the requester.",
+          "readOnly": true,
           "type": "string"
         },
         "isAuthenticatedUser": {
           "description": "Output only. Whether this user is the same as the authenticated user for whom the request was made.",
+          "readOnly": true,
           "type": "boolean"
         },
         "kind": {
           "default": "drive#user",
-          "description": "Output only. This is always `drive#user`.",
+          "description": "Output only. Identifies what kind of resource this is. Value: the fixed string `drive#user`.",
+          "readOnly": true,
           "type": "string"
         },
         "permissionId": {
-          "description": "Output only. The user's ID as visible in the permissions collection.",
+          "description": "Output only. The user's ID as visible in Permission resources.",
+          "readOnly": true,
           "type": "string"
         },
         "picture": {
           "description": "Output only. The user's profile picture.",
           "properties": {
             "url": {
-              "description": "Output Only. A URL that points to a profile picture of this user.",
+              "description": "Output only. A URL that points to a profile picture of this user.",
+              "readOnly": true,
               "type": "string"
             }
           },
+          "readOnly": true,
           "type": "object"
         }
       },

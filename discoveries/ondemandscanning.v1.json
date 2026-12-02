@@ -112,7 +112,7 @@
             "operations": {
               "methods": {
                 "cancel": {
-                  "description": "Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation or other methods to check whether the cancellation succeeded or whether the operation completed despite cancellation. On successful cancellation, the operation is not deleted; instead, it becomes an operation with an Operation.error value with a google.rpc.Status.code of 1, corresponding to `Code.CANCELLED`.",
+                  "description": "Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation or other methods to check whether the cancellation succeeded or whether the operation completed despite cancellation. On successful cancellation, the operation is not deleted; instead, it becomes an operation with an Operation.error value with a google.rpc.Status.code of `1`, corresponding to `Code.CANCELLED`.",
                   "flatPath": "v1/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}:cancel",
                   "httpMethod": "POST",
                   "id": "ondemandscanning.projects.locations.operations.cancel",
@@ -217,6 +217,11 @@
                       "description": "The standard list page token.",
                       "location": "query",
                       "type": "string"
+                    },
+                    "returnPartialSuccess": {
+                      "description": "When set to `true`, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field. This can only be `true` when reading across collections. For example, when `parent` is set to `\"projects/example/locations/-\"`. This field is not supported by default and will result in an `UNIMPLEMENTED` error if set unless explicitly documented otherwise in service or product specific documentation.",
+                      "location": "query",
+                      "type": "boolean"
                     }
                   },
                   "path": "v1/{+name}/operations",
@@ -339,9 +344,45 @@
       }
     }
   },
-  "revision": "20240715",
+  "revision": "20261030",
   "rootUrl": "https://ondemandscanning.googleapis.com/",
   "schemas": {
+    "AISkillAnalysisOccurrence": {
+      "description": "AISkillAnalysisOccurrence provides the results of an AI-based skill analysis.",
+      "id": "AISkillAnalysisOccurrence",
+      "properties": {
+        "findings": {
+          "description": "Findings produced by the analysis.",
+          "items": {
+            "$ref": "Finding"
+          },
+          "type": "array"
+        },
+        "maxSeverity": {
+          "description": "Maximum severity found among findings. Per scanner verdict details.",
+          "enum": [
+            "SEVERITY_UNSPECIFIED",
+            "CRITICAL",
+            "HIGH"
+          ],
+          "enumDescriptions": [
+            "Unspecified severity.",
+            "Critical severity.",
+            "High severity."
+          ],
+          "type": "string"
+        },
+        "perScannerVerdict": {
+          "$ref": "PerScannerVerdict",
+          "description": "Per scanner verdict."
+        },
+        "skillName": {
+          "description": "Name of the skill that produced this analysis.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "AliasContext": {
       "description": "An alias to a repo revision.",
       "id": "AliasContext",
@@ -507,12 +548,36 @@
       },
       "type": "object"
     },
+    "BaseImage": {
+      "description": "BaseImage describes a base image of a container image.",
+      "id": "BaseImage",
+      "properties": {
+        "layerCount": {
+          "description": "The number of layers that the base image is composed of.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "description": "The name of the base image.",
+          "type": "string"
+        },
+        "registry": {
+          "description": "The registry in which the base image is from.",
+          "type": "string"
+        },
+        "repository": {
+          "description": "The repository name in which the base image is from.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "BinarySourceInfo": {
       "id": "BinarySourceInfo",
       "properties": {
         "binaryVersion": {
           "$ref": "PackageVersion",
-          "description": "The binary package. This is significant when the source is different than the binary itself. Historically if they've differed, we've stored the name of the source and its version in the package/version fields, but we should also store the binary package info, as that's what's actually installed. See b/175908657#comment15."
+          "description": "The binary package. This is significant when the source is different than the binary itself. Historically if they've differed, we've stored the name of the source and its version in the package/version fields, but we should also store the binary package info, as that's what's actually installed."
         },
         "sourceVersion": {
           "$ref": "PackageVersion",
@@ -674,11 +739,22 @@
       },
       "type": "object"
     },
+    "CISAKnownExploitedVulnerabilities": {
+      "id": "CISAKnownExploitedVulnerabilities",
+      "properties": {
+        "knownRansomwareCampaignUse": {
+          "description": "Whether the vulnerability is known to have been leveraged as part of a ransomware campaign.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "CVSS": {
       "description": "Common Vulnerability Scoring System. For details, see https://www.first.org/cvss/specification-document This is a message we will try to use for storing various versions of CVSS rather than making a separate proto for storing a specific version.",
       "id": "CVSS",
       "properties": {
         "attackComplexity": {
+          "description": "Attack Complexity (AC). Defined in CVSS v2, v3, v4.",
           "enum": [
             "ATTACK_COMPLEXITY_UNSPECIFIED",
             "ATTACK_COMPLEXITY_LOW",
@@ -686,15 +762,29 @@
             "ATTACK_COMPLEXITY_MEDIUM"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "Low attack complexity (AC:L). Defined in CVSS v2, v3, v4.",
+            "High attack complexity (AC:H). Defined in CVSS v2, v3, v4.",
+            "Medium attack complexity (AC:M). Defined in CVSS v2."
+          ],
+          "type": "string"
+        },
+        "attackRequirements": {
+          "description": "Attack Requirements (AT). Defined in CVSS v4.",
+          "enum": [
+            "ATTACK_REQUIREMENTS_UNSPECIFIED",
+            "ATTACK_REQUIREMENTS_NONE",
+            "ATTACK_REQUIREMENTS_PRESENT"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "No attack requirements (AT:N). Defined in CVSS v4.",
+            "Attack requirements: Present (AT:P). Defined in CVSS v4."
           ],
           "type": "string"
         },
         "attackVector": {
-          "description": "Base Metrics Represents the intrinsic characteristics of a vulnerability that are constant over time and across user environments.",
+          "description": "Attack Vector (AV). Defined in CVSS v2, v3, v4.",
           "enum": [
             "ATTACK_VECTOR_UNSPECIFIED",
             "ATTACK_VECTOR_NETWORK",
@@ -703,15 +793,16 @@
             "ATTACK_VECTOR_PHYSICAL"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "Attack Vector: Network (AV:N). Defined in CVSS v2, v3, v4.",
+            "Attack Vector: Adjacent (AV:A). Defined in CVSS v2, v3, v4.",
+            "Attack Vector: Local (AV:L). Defined in CVSS v2, v3, v4.",
+            "Attack Vector: Physical (AV:P). Defined in CVSS v3, v4."
           ],
           "type": "string"
         },
         "authentication": {
+          "description": "Authentication (Au). Defined in CVSS v2.",
           "enum": [
             "AUTHENTICATION_UNSPECIFIED",
             "AUTHENTICATION_MULTIPLE",
@@ -719,14 +810,15 @@
             "AUTHENTICATION_NONE"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "Multiple authentication required (Au:M). Defined in CVSS v2.",
+            "Single authentication required (Au:S). Defined in CVSS v2.",
+            "No authentication required (Au:N). Defined in CVSS v2."
           ],
           "type": "string"
         },
         "availabilityImpact": {
+          "description": "Availability Impact (A). Defined in CVSS v2, v3.",
           "enum": [
             "IMPACT_UNSPECIFIED",
             "IMPACT_HIGH",
@@ -736,12 +828,12 @@
             "IMPACT_COMPLETE"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
           ],
           "type": "string"
         },
@@ -751,6 +843,7 @@
           "type": "number"
         },
         "confidentialityImpact": {
+          "description": "Confidentiality Impact (C). Defined in CVSS v2, v3.",
           "enum": [
             "IMPACT_UNSPECIFIED",
             "IMPACT_HIGH",
@@ -760,12 +853,30 @@
             "IMPACT_COMPLETE"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
+          ],
+          "type": "string"
+        },
+        "exploitMaturity": {
+          "description": "Exploit Maturity (E). Defined in CVSS v4.",
+          "enum": [
+            "EXPLOIT_MATURITY_UNSPECIFIED",
+            "EXPLOIT_MATURITY_NOT_DEFINED",
+            "EXPLOIT_MATURITY_ATTACKED",
+            "EXPLOIT_MATURITY_POC",
+            "EXPLOIT_MATURITY_UNREPORTED"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "Exploit maturity: Not defined (E:X). Defined in CVSS v4.",
+            "Exploit maturity: Attacked (E:A). Defined in CVSS v4.",
+            "Exploit maturity: Proof-of-concept (E:P). Defined in CVSS v4.",
+            "Exploit maturity: Unreported (E:U). Defined in CVSS v4."
           ],
           "type": "string"
         },
@@ -778,6 +889,7 @@
           "type": "number"
         },
         "integrityImpact": {
+          "description": "Integrity Impact (I). Defined in CVSS v2, v3.",
           "enum": [
             "IMPACT_UNSPECIFIED",
             "IMPACT_HIGH",
@@ -787,16 +899,17 @@
             "IMPACT_COMPLETE"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
           ],
           "type": "string"
         },
         "privilegesRequired": {
+          "description": "Privileges Required (PR). Defined in CVSS v3, v4.",
           "enum": [
             "PRIVILEGES_REQUIRED_UNSPECIFIED",
             "PRIVILEGES_REQUIRED_NONE",
@@ -804,36 +917,162 @@
             "PRIVILEGES_REQUIRED_HIGH"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "No privileges required (PR:N). Defined in CVSS v3, v4.",
+            "Low privileges required (PR:L). Defined in CVSS v3, v4.",
+            "High privileges required (PR:H). Defined in CVSS v3, v4."
           ],
           "type": "string"
         },
         "scope": {
+          "description": "Scope (S). Defined in CVSS v3.",
           "enum": [
             "SCOPE_UNSPECIFIED",
             "SCOPE_UNCHANGED",
             "SCOPE_CHANGED"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "Scope: Unchanged (S:U). Defined in CVSS v3.",
+            "Scope: Changed (S:C). Defined in CVSS v3."
+          ],
+          "type": "string"
+        },
+        "subsequentSystemAvailabilityImpact": {
+          "description": "Subsequent System Availability Impact (SA). Defined in CVSS v4.",
+          "enum": [
+            "IMPACT_UNSPECIFIED",
+            "IMPACT_HIGH",
+            "IMPACT_LOW",
+            "IMPACT_NONE",
+            "IMPACT_PARTIAL",
+            "IMPACT_COMPLETE"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
+          ],
+          "type": "string"
+        },
+        "subsequentSystemConfidentialityImpact": {
+          "description": "Subsequent System Confidentiality Impact (SC). Defined in CVSS v4.",
+          "enum": [
+            "IMPACT_UNSPECIFIED",
+            "IMPACT_HIGH",
+            "IMPACT_LOW",
+            "IMPACT_NONE",
+            "IMPACT_PARTIAL",
+            "IMPACT_COMPLETE"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
+          ],
+          "type": "string"
+        },
+        "subsequentSystemIntegrityImpact": {
+          "description": "Subsequent System Integrity Impact (SI). Defined in CVSS v4.",
+          "enum": [
+            "IMPACT_UNSPECIFIED",
+            "IMPACT_HIGH",
+            "IMPACT_LOW",
+            "IMPACT_NONE",
+            "IMPACT_PARTIAL",
+            "IMPACT_COMPLETE"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
           ],
           "type": "string"
         },
         "userInteraction": {
+          "description": "User Interaction (UI). Defined in CVSS v3, v4.",
           "enum": [
             "USER_INTERACTION_UNSPECIFIED",
             "USER_INTERACTION_NONE",
-            "USER_INTERACTION_REQUIRED"
+            "USER_INTERACTION_REQUIRED",
+            "USER_INTERACTION_PASSIVE",
+            "USER_INTERACTION_ACTIVE"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "No user interaction required (UI:N). Defined in CVSS v3, v4.",
+            "User interaction required (UI:R). Defined in CVSS v3.",
+            "Passive user interaction required (UI:P). Defined in CVSS v4.",
+            "Active user interaction required (UI:A). Defined in CVSS v4."
+          ],
+          "type": "string"
+        },
+        "vulnerableSystemAvailabilityImpact": {
+          "description": "Vulnerable System Availability Impact (VA). Defined in CVSS v4.",
+          "enum": [
+            "IMPACT_UNSPECIFIED",
+            "IMPACT_HIGH",
+            "IMPACT_LOW",
+            "IMPACT_NONE",
+            "IMPACT_PARTIAL",
+            "IMPACT_COMPLETE"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
+          ],
+          "type": "string"
+        },
+        "vulnerableSystemConfidentialityImpact": {
+          "description": "Vulnerable System Confidentiality Impact (VC). Defined in CVSS v4.",
+          "enum": [
+            "IMPACT_UNSPECIFIED",
+            "IMPACT_HIGH",
+            "IMPACT_LOW",
+            "IMPACT_NONE",
+            "IMPACT_PARTIAL",
+            "IMPACT_COMPLETE"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
+          ],
+          "type": "string"
+        },
+        "vulnerableSystemIntegrityImpact": {
+          "description": "Vulnerable System Integrity Impact (VI). Defined in CVSS v4.",
+          "enum": [
+            "IMPACT_UNSPECIFIED",
+            "IMPACT_HIGH",
+            "IMPACT_LOW",
+            "IMPACT_NONE",
+            "IMPACT_PARTIAL",
+            "IMPACT_COMPLETE"
+          ],
+          "enumDescriptions": [
+            "Unspecified.",
+            "High impact (H). Defined in CVSS v3, v4.",
+            "Low impact (L). Defined in CVSS v3, v4.",
+            "No impact (N). Defined in CVSS v2, v3, v4.",
+            "Partial impact (P). Defined in CVSS v2.",
+            "Complete impact (C). Defined in CVSS v2."
           ],
           "type": "string"
         }
@@ -1102,8 +1341,20 @@
           "description": "The CPE of the resource being scanned.",
           "type": "string"
         },
+        "files": {
+          "description": "Files that make up the resource described by the occurrence.",
+          "items": {
+            "$ref": "File"
+          },
+          "type": "array"
+        },
         "lastScanTime": {
           "description": "The last time this resource was scanned.",
+          "format": "google-datetime",
+          "type": "string"
+        },
+        "lastVulnerabilityUpdateTime": {
+          "description": "The last time vulnerability scan results changed.",
           "format": "google-datetime",
           "type": "string"
         },
@@ -1153,6 +1404,137 @@
       },
       "type": "object"
     },
+    "ExploitPredictionScoringSystem": {
+      "id": "ExploitPredictionScoringSystem",
+      "properties": {
+        "percentile": {
+          "description": "The percentile of the current score, the proportion of all scored vulnerabilities with the same or a lower EPSS score",
+          "format": "double",
+          "type": "number"
+        },
+        "score": {
+          "description": "The EPSS score representing the probability [0-1] of exploitation in the wild in the next 30 days",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "Exploitability": {
+      "description": "Exploitability information for a vulnerability. This data can be used across multiple sources, including, but not limited to a top-level vulnerability, a package occurrence, or a package file location.",
+      "id": "Exploitability",
+      "properties": {
+        "signals": {
+          "description": "Individual exploitability signals from various sources.",
+          "items": {
+            "$ref": "ExploitabilitySignal"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "$ref": "ExploitabilitySummary",
+          "description": "Rollup summary of the exploitability signals."
+        }
+      },
+      "type": "object"
+    },
+    "ExploitabilitySignal": {
+      "description": "A single exploitability signal from a specific source (e.g., an upstream advisory, a customer VEX document, or an internal build analysis).",
+      "id": "ExploitabilitySignal",
+      "properties": {
+        "rationale": {
+          "description": "Human-readable explanation of this signal.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Identifier of the signal source.",
+          "type": "string"
+        },
+        "vexJustification": {
+          "description": "Justification for why the vulnerability is not exploitable.",
+          "enum": [
+            "JUSTIFICATION_TYPE_UNSPECIFIED",
+            "COMPONENT_NOT_PRESENT",
+            "VULNERABLE_CODE_NOT_PRESENT",
+            "VULNERABLE_CODE_NOT_IN_EXECUTE_PATH",
+            "VULNERABLE_CODE_CANNOT_BE_CONTROLLED_BY_ADVERSARY",
+            "INLINE_MITIGATIONS_ALREADY_EXIST"
+          ],
+          "enumDescriptions": [
+            "JUSTIFICATION_TYPE_UNSPECIFIED.",
+            "The vulnerable component is not present in the product.",
+            "The vulnerable code is not present. Typically this case occurs when source code is configured or built in a way that excludes the vulnerable code.",
+            "The vulnerable code can not be executed. Typically this case occurs when the product includes the vulnerable code but does not call or use the vulnerable code.",
+            "The vulnerable code cannot be controlled by an attacker to exploit the vulnerability.",
+            "The product includes built-in protections or features that prevent exploitation of the vulnerability. These built-in protections cannot be subverted by the attacker and cannot be configured or disabled by the user. These mitigations completely prevent exploitation based on known attack vectors."
+          ],
+          "type": "string"
+        },
+        "vexStatus": {
+          "description": "The VEX status asserted by this signal.",
+          "enum": [
+            "STATE_UNSPECIFIED",
+            "AFFECTED",
+            "NOT_AFFECTED",
+            "FIXED",
+            "UNDER_INVESTIGATION"
+          ],
+          "enumDescriptions": [
+            "No state is specified.",
+            "This product is known to be affected by this vulnerability.",
+            "This product is known to be not affected by this vulnerability.",
+            "This product contains a fix for this vulnerability.",
+            "It is not known yet whether these versions are or are not affected by the vulnerability. However, it is still under investigation."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ExploitabilitySummary": {
+      "description": "Rollup summary of exploitability across signals.",
+      "id": "ExploitabilitySummary",
+      "properties": {
+        "rationale": {
+          "description": "Human-readable explanation of the summary.",
+          "type": "string"
+        },
+        "vexStatus": {
+          "description": "The rolled-up VEX status. Usually, this should result in an AFFECTED or NOT_AFFECTED vex status.",
+          "enum": [
+            "STATE_UNSPECIFIED",
+            "AFFECTED",
+            "NOT_AFFECTED",
+            "FIXED",
+            "UNDER_INVESTIGATION"
+          ],
+          "enumDescriptions": [
+            "No state is specified.",
+            "This product is known to be affected by this vulnerability.",
+            "This product is known to be not affected by this vulnerability.",
+            "This product contains a fix for this vulnerability.",
+            "It is not known yet whether these versions are or are not affected by the vulnerability. However, it is still under investigation."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "File": {
+      "id": "File",
+      "properties": {
+        "digest": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "FileHashes": {
       "description": "Container message for hashes of byte content of files, used in source messages to verify integrity of source input to the build.",
       "id": "FileHashes",
@@ -1173,6 +1555,81 @@
       "properties": {
         "filePath": {
           "description": "For jars that are contained inside .war files, this filepath can indicate the path to war file combined with the path to jar file.",
+          "type": "string"
+        },
+        "layerDetails": {
+          "$ref": "LayerDetails"
+        },
+        "lineNumber": {
+          "description": "Line number in the file where the package is found. Applies only to source repository scanning. Note: this field is marked as `optional` in other corresponding protos, but in edition 2023, the \"optional\" keyword is redundant.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Finding": {
+      "description": "Finding provides details for a single finding within an AISkillAnalysisOccurrence.",
+      "id": "Finding",
+      "properties": {
+        "category": {
+          "description": "Category of the finding.",
+          "type": "string"
+        },
+        "details": {
+          "description": "Description of the finding category.",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "FindingLocation",
+          "description": "Location (path and line) where the finding was detected."
+        },
+        "scanner": {
+          "description": "Scanner determines which engine (e.g. static, llm) emitted the finding.",
+          "enum": [
+            "SCANNER_UNSPECIFIED",
+            "STATIC",
+            "LLM",
+            "WS_POLICY",
+            "GOOGLE_ANTIVIRUS"
+          ],
+          "enumDescriptions": [
+            "Unspecified scanner.",
+            "Static scanner.",
+            "LLM scanner.",
+            "WS_POLICY scanner.",
+            "Google AntiVirus Service scanner."
+          ],
+          "type": "string"
+        },
+        "severity": {
+          "description": "Severity of the finding.",
+          "enum": [
+            "SEVERITY_UNSPECIFIED",
+            "CRITICAL",
+            "HIGH"
+          ],
+          "enumDescriptions": [
+            "Unspecified severity.",
+            "Critical severity.",
+            "High severity."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "FindingLocation": {
+      "description": "Location details with file path and line number.",
+      "id": "FindingLocation",
+      "properties": {
+        "filePath": {
+          "description": "Relative path of the file containing the finding.",
+          "type": "string"
+        },
+        "lineNumber": {
+          "description": "Line number (1-based), or 0 if whole File / unknown.",
+          "format": "int64",
           "type": "string"
         }
       },
@@ -1238,6 +1695,30 @@
       },
       "type": "object"
     },
+    "GrafeasV1BaseImage": {
+      "description": "BaseImage describes a base image of a container image.",
+      "id": "GrafeasV1BaseImage",
+      "properties": {
+        "layerCount": {
+          "description": "The number of layers that the base image is composed of.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "description": "The name of the base image.",
+          "type": "string"
+        },
+        "registry": {
+          "description": "The registry in which the base image is from.",
+          "type": "string"
+        },
+        "repository": {
+          "description": "The repository name in which the base image is from.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "GrafeasV1FileLocation": {
       "description": "Indicates the location at which a package was found.",
       "id": "GrafeasV1FileLocation",
@@ -1245,6 +1726,68 @@
         "filePath": {
           "description": "For jars that are contained inside .war files, this filepath can indicate the path to war file combined with the path to jar file.",
           "type": "string"
+        },
+        "layerDetails": {
+          "$ref": "GrafeasV1LayerDetails",
+          "description": "Each package found in a file should have its own layer metadata (that is, information from the origin layer of the package)."
+        },
+        "lineNumber": {
+          "description": "Line number in the file where the package was found. Optional field that only applies to source repository scanning.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "GrafeasV1LayerAttribute": {
+      "description": "LayerAttribute represents a single attribute (such as a tag) that applies to a layer, along with the plugin that generated it.",
+      "id": "GrafeasV1LayerAttribute",
+      "properties": {
+        "plugin": {
+          "description": "The name of the plugin that generated this attribute.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value of the attribute, with a meaning defined by the plugin.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GrafeasV1LayerDetails": {
+      "description": "Details about the layer a package was found in.",
+      "id": "GrafeasV1LayerDetails",
+      "properties": {
+        "attributes": {
+          "description": "Attributes that apply to the layer, such as buildpacks metadata.",
+          "items": {
+            "$ref": "GrafeasV1LayerAttribute"
+          },
+          "type": "array"
+        },
+        "baseImages": {
+          "description": "The base images the layer is found within.",
+          "items": {
+            "$ref": "GrafeasV1BaseImage"
+          },
+          "type": "array"
+        },
+        "chainId": {
+          "description": "The layer chain ID (sha256 hash) of the layer in the container image. https://github.com/opencontainers/image-spec/blob/main/config.md#layer-chainid",
+          "type": "string"
+        },
+        "command": {
+          "description": "The layer build command that was used to build the layer. This may not be found in all layers depending on how the container image is built.",
+          "type": "string"
+        },
+        "diffId": {
+          "description": "The diff ID (typically a sha256 hash) of the layer in the container image.",
+          "type": "string"
+        },
+        "index": {
+          "description": "The index of the layer in the container image.",
+          "format": "int32",
+          "type": "integer"
         }
       },
       "type": "object"
@@ -1493,6 +2036,34 @@
       },
       "type": "object"
     },
+    "IngestionSource": {
+      "description": "Indicates where an extracted package originates from.",
+      "id": "IngestionSource",
+      "properties": {
+        "attachmentUri": {
+          "description": "The attachment URI that this package was extracted from.",
+          "type": "string"
+        },
+        "resourceUrl": {
+          "description": "The resource URL of the resource that was scanned to find this package.",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "SOURCE_UNSPECIFIED",
+            "DOCKER_IMAGE",
+            "SBOM_ATTACHMENT"
+          ],
+          "enumDescriptions": [
+            "",
+            "",
+            ""
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "Justification": {
       "description": "Justification provides the justification when the state of the assessment if NOT_AFFECTED.",
       "id": "Justification",
@@ -1562,6 +2133,59 @@
       },
       "type": "object"
     },
+    "LayerAttribute": {
+      "description": "An attribute attached to a layer by a plugin.",
+      "id": "LayerAttribute",
+      "properties": {
+        "plugin": {
+          "description": "The name of the plugin that generated this attribute.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value of the attribute, with a meaning defined by the plugin.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "LayerDetails": {
+      "description": "Details about the layer a package was found in.",
+      "id": "LayerDetails",
+      "properties": {
+        "attributes": {
+          "description": "Attributes attached to this layer by plugins.",
+          "items": {
+            "$ref": "LayerAttribute"
+          },
+          "type": "array"
+        },
+        "baseImages": {
+          "description": "The base images the layer is found within.",
+          "items": {
+            "$ref": "BaseImage"
+          },
+          "type": "array"
+        },
+        "chainId": {
+          "description": "The layer chain ID (sha256 hash) of the layer in the container image. https://github.com/opencontainers/image-spec/blob/main/config.md#layer-chainid",
+          "type": "string"
+        },
+        "command": {
+          "description": "The layer build command that was used to build the layer. This may not be found in all layers depending on how the container image is built.",
+          "type": "string"
+        },
+        "diffId": {
+          "description": "The diff ID (sha256 hash) of the layer in the container image.",
+          "type": "string"
+        },
+        "index": {
+          "description": "The index of the layer in the container image.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "License": {
       "description": "License information.",
       "id": "License",
@@ -1589,6 +2213,13 @@
           "description": "A list of operations that matches the specified filter in the request.",
           "items": {
             "$ref": "Operation"
+          },
+          "type": "array"
+        },
+        "unreachable": {
+          "description": "Unordered list. Unreachable resources. Populated when the request sets `ListOperationsRequest.return_partial_success` and reads across collections. For example, when attempting to list all resources across all supported locations.",
+          "items": {
+            "type": "string"
           },
           "type": "array"
         }
@@ -1645,6 +2276,119 @@
           "type": "string"
         },
         "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MaliciousContentLLMResult": {
+      "description": "Result of Malicious Content LLM scan.",
+      "id": "MaliciousContentLLMResult",
+      "properties": {
+        "maxSeverity": {
+          "description": "Tracks max severity found.",
+          "enum": [
+            "SEVERITY_UNSPECIFIED",
+            "CRITICAL",
+            "HIGH"
+          ],
+          "enumDescriptions": [
+            "Unspecified severity.",
+            "Critical severity.",
+            "High severity."
+          ],
+          "type": "string"
+        },
+        "modelId": {
+          "description": "The base name of the model that performed the scan.",
+          "type": "string"
+        },
+        "scanStatus": {
+          "description": "Status of the scan.",
+          "enum": [
+            "SCAN_STATUS_UNSPECIFIED",
+            "PERFORMED",
+            "NOT_PERFORMED"
+          ],
+          "enumDescriptions": [
+            "Unspecified scan status.",
+            "Scan was performed.",
+            "Scan was not performed."
+          ],
+          "type": "string"
+        },
+        "tokenUsage": {
+          "$ref": "TokenUsage",
+          "description": "Telemetry metrics tracking token usage for the AI scan."
+        }
+      },
+      "type": "object"
+    },
+    "MaliciousContentStaticResult": {
+      "description": "Result of Malicious Content Static scan.",
+      "id": "MaliciousContentStaticResult",
+      "properties": {
+        "maxSeverity": {
+          "description": "Tracks max severity found.",
+          "enum": [
+            "SEVERITY_UNSPECIFIED",
+            "CRITICAL",
+            "HIGH"
+          ],
+          "enumDescriptions": [
+            "Unspecified severity.",
+            "Critical severity.",
+            "High severity."
+          ],
+          "type": "string"
+        },
+        "scanStatus": {
+          "description": "Status of the scan.",
+          "enum": [
+            "SCAN_STATUS_UNSPECIFIED",
+            "PERFORMED",
+            "NOT_PERFORMED"
+          ],
+          "enumDescriptions": [
+            "Unspecified scan status.",
+            "Scan was performed.",
+            "Scan was not performed."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MalwareScanResult": {
+      "description": "Result of Malware scan.",
+      "id": "MalwareScanResult",
+      "properties": {
+        "scanStatus": {
+          "description": "Status of the scan.",
+          "enum": [
+            "SCAN_STATUS_UNSPECIFIED",
+            "PERFORMED",
+            "NOT_PERFORMED"
+          ],
+          "enumDescriptions": [
+            "Unspecified scan status.",
+            "Scan was performed.",
+            "Scan was not performed."
+          ],
+          "type": "string"
+        },
+        "verdict": {
+          "description": "Verdict of the scan.",
+          "enum": [
+            "VERDICT_UNSPECIFIED",
+            "PASSED",
+            "FAILED"
+          ],
+          "enumDescriptions": [
+            "Unspecified verdict.",
+            "Scanner passed.",
+            "Scanner failed."
+          ],
           "type": "string"
         }
       },
@@ -1717,6 +2461,15 @@
       "description": "An instance of an analysis type that has been found on a resource.",
       "id": "Occurrence",
       "properties": {
+        "advisoryPublishTime": {
+          "description": "The time this advisory was published by the source.",
+          "format": "google-datetime",
+          "type": "string"
+        },
+        "aiSkillAnalysis": {
+          "$ref": "AISkillAnalysisOccurrence",
+          "description": "Describes an AI skill analysis."
+        },
         "attestation": {
           "$ref": "AttestationOccurrence",
           "description": "Describes an attestation of an artifact."
@@ -1769,7 +2522,9 @@
             "COMPLIANCE",
             "DSSE_ATTESTATION",
             "VULNERABILITY_ASSESSMENT",
-            "SBOM_REFERENCE"
+            "SBOM_REFERENCE",
+            "SECRET",
+            "AI_SKILL_ANALYSIS"
           ],
           "enumDescriptions": [
             "Default value. This value is unused.",
@@ -1784,7 +2539,9 @@
             "This represents a Compliance Note",
             "This represents a DSSE attestation Note",
             "This represents a Vulnerability Assessment.",
-            "This represents an SBOM Reference."
+            "This represents an SBOM Reference.",
+            "This represents a secret.",
+            "This represents an AI skill analysis."
           ],
           "type": "string"
         },
@@ -1811,6 +2568,10 @@
         "sbomReference": {
           "$ref": "SBOMReferenceOccurrence",
           "description": "Describes a specific SBOM reference occurrences."
+        },
+        "secret": {
+          "$ref": "SecretOccurrence",
+          "description": "Describes a secret."
         },
         "updateTime": {
           "description": "Output only. The time this occurrence was last updated.",
@@ -1903,8 +2664,21 @@
           "description": "HashDigest stores the SHA512 hash digest of the jar file if the package is of type Maven. This field will be unset for non Maven packages.",
           "type": "string"
         },
+        "ingestionSources": {
+          "description": "The list of sources that were scanned to find this package. This can be a Docker image, an SBOM attachment, or both, for example.",
+          "items": {
+            "$ref": "IngestionSource"
+          },
+          "type": "array"
+        },
+        "layerDetails": {
+          "$ref": "LayerDetails",
+          "deprecated": true,
+          "description": "Deprecated: Layer details are captured per file location in FileLocation.layer_details. Top-level layer details is not persisted."
+        },
         "licenses": {
-          "description": "The list of licenses found that are related to a given package. Note that licenses may also be stored on the BinarySourceInfo. If there is no BinarySourceInfo (because there's no concept of source vs binary), then it will be stored here, while if there are BinarySourceInfos, it will be stored there, as one source can have multiple binaries with different licenses.",
+          "deprecated": true,
+          "description": "Deprecated: Top-level licenses is not persisted in the legacy Packages table. Licenses are captured in BinarySourceInfo or PackagesV2.",
           "items": {
             "type": "string"
           },
@@ -1952,14 +2726,14 @@
             "NPM packages.",
             "Nuget (C#/.NET) packages.",
             "Ruby packges (from RubyGems package manager).",
-            "Rust packages from Cargo (Github ecosystem is `RUST`).",
+            "Rust packages from Cargo (GitHub ecosystem is `RUST`).",
             "PHP packages from Composer package manager.",
             "Swift packages from Swift Package Manager (SwiftPM)."
           ],
           "type": "string"
         },
         "patchedCve": {
-          "description": "CVEs that this package is no longer vulnerable to go/drydock-dd-custom-binary-scanning",
+          "description": "CVEs that this package is no longer vulnerable to",
           "items": {
             "type": "string"
           },
@@ -2015,6 +2789,11 @@
           ],
           "readOnly": true,
           "type": "string"
+        },
+        "exploitability": {
+          "$ref": "Exploitability",
+          "description": "Output only. Exploitability signals and summary for this package issue.",
+          "readOnly": true
         },
         "fileLocation": {
           "description": "The location at which this package was found.",
@@ -2114,6 +2893,28 @@
         },
         "version": {
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PerScannerVerdict": {
+      "id": "PerScannerVerdict",
+      "properties": {
+        "maliciousContentLlmResult": {
+          "$ref": "MaliciousContentLLMResult",
+          "description": "Malicious Content LLM scan result."
+        },
+        "maliciousContentStaticResult": {
+          "$ref": "MaliciousContentStaticResult",
+          "description": "Malicious Content Static scan result."
+        },
+        "malwareScan": {
+          "$ref": "MalwareScanResult",
+          "description": "Malware scan result."
+        },
+        "workspacePolicy": {
+          "$ref": "WorkspacePolicyResult",
+          "description": "Workspace Policy scan result."
         }
       },
       "type": "object"
@@ -2295,6 +3096,20 @@
       },
       "type": "object"
     },
+    "Risk": {
+      "id": "Risk",
+      "properties": {
+        "cisaKev": {
+          "$ref": "CISAKnownExploitedVulnerabilities",
+          "description": "CISA maintains the authoritative source of vulnerabilities that have been exploited in the wild."
+        },
+        "epss": {
+          "$ref": "ExploitPredictionScoringSystem",
+          "description": "The Exploit Prediction Scoring System (EPSS) estimates the likelihood (probability) that a software vulnerability will be exploited in the wild."
+        }
+      },
+      "type": "object"
+    },
     "RunDetails": {
       "id": "RunDetails",
       "properties": {
@@ -2407,6 +3222,124 @@
         },
         "referrerId": {
           "description": "The person or system referring this predicate to the consumer.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SecretLocation": {
+      "description": "The location of the secret.",
+      "id": "SecretLocation",
+      "properties": {
+        "fileLocation": {
+          "$ref": "GrafeasV1FileLocation",
+          "description": "The secret is found from a file."
+        }
+      },
+      "type": "object"
+    },
+    "SecretOccurrence": {
+      "description": "The occurrence provides details of a secret.",
+      "id": "SecretOccurrence",
+      "properties": {
+        "kind": {
+          "description": "Required. Type of secret.",
+          "enum": [
+            "SECRET_KIND_UNSPECIFIED",
+            "SECRET_KIND_UNKNOWN",
+            "SECRET_KIND_GCP_SERVICE_ACCOUNT_KEY",
+            "SECRET_KIND_GCP_API_KEY",
+            "SECRET_KIND_GCP_OAUTH2_CLIENT_CREDENTIALS",
+            "SECRET_KIND_GCP_OAUTH2_ACCESS_TOKEN",
+            "SECRET_KIND_ANTHROPIC_ADMIN_API_KEY",
+            "SECRET_KIND_ANTHROPIC_API_KEY",
+            "SECRET_KIND_AZURE_ACCESS_TOKEN",
+            "SECRET_KIND_AZURE_IDENTITY_TOKEN",
+            "SECRET_KIND_DOCKER_HUB_PERSONAL_ACCESS_TOKEN",
+            "SECRET_KIND_GITHUB_APP_REFRESH_TOKEN",
+            "SECRET_KIND_GITHUB_APP_SERVER_TO_SERVER_TOKEN",
+            "SECRET_KIND_GITHUB_APP_USER_TO_SERVER_TOKEN",
+            "SECRET_KIND_GITHUB_CLASSIC_PERSONAL_ACCESS_TOKEN",
+            "SECRET_KIND_GITHUB_FINE_GRAINED_PERSONAL_ACCESS_TOKEN",
+            "SECRET_KIND_GITHUB_OAUTH_TOKEN",
+            "SECRET_KIND_HUGGINGFACE_API_KEY",
+            "SECRET_KIND_OPENAI_API_KEY",
+            "SECRET_KIND_PERPLEXITY_API_KEY",
+            "SECRET_KIND_STRIPE_SECRET_KEY",
+            "SECRET_KIND_STRIPE_RESTRICTED_KEY",
+            "SECRET_KIND_STRIPE_WEBHOOK_SECRET"
+          ],
+          "enumDescriptions": [
+            "Unspecified",
+            "The secret kind is unknown.",
+            "A Google Cloud service account key per: https://cloud.google.com/iam/docs/creating-managing-service-account-keys",
+            "A Google Cloud API key per: https://cloud.google.com/docs/authentication/api-keys",
+            "A Google Cloud OAuth2 client credentials per: https://developers.google.com/identity/protocols/oauth2",
+            "A Google Cloud OAuth2 access token per: https://cloud.google.com/docs/authentication/token-types#access",
+            "An Anthropic Admin API key.",
+            "An Anthropic API key.",
+            "An Azure access token.",
+            "An Azure Identity Platform ID token.",
+            "A Docker Hub personal access token.",
+            "A GitHub App refresh token.",
+            "A GitHub App server-to-server token.",
+            "A GitHub App user-to-server token.",
+            "A GitHub personal access token (classic).",
+            "A GitHub fine-grained personal access token.",
+            "A GitHub OAuth token.",
+            "A Hugging Face API key.",
+            "An OpenAI API key.",
+            "A Perplexity API key.",
+            "A Stripe secret key.",
+            "A Stripe restricted key.",
+            "A Stripe webhook secret."
+          ],
+          "type": "string"
+        },
+        "locations": {
+          "description": "Optional. Locations where the secret is detected.",
+          "items": {
+            "$ref": "SecretLocation"
+          },
+          "type": "array"
+        },
+        "statuses": {
+          "description": "Optional. Status of the secret.",
+          "items": {
+            "$ref": "SecretStatus"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SecretStatus": {
+      "description": "The status of the secret with a timestamp.",
+      "id": "SecretStatus",
+      "properties": {
+        "message": {
+          "description": "Optional. Optional message about the status code.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Optional. The status of the secret.",
+          "enum": [
+            "STATUS_UNSPECIFIED",
+            "UNKNOWN",
+            "VALID",
+            "INVALID"
+          ],
+          "enumDescriptions": [
+            "Unspecified",
+            "The status of the secret is unknown.",
+            "The secret is valid.",
+            "The secret is invalid."
+          ],
+          "type": "string"
+        },
+        "updateTime": {
+          "description": "Optional. The time the secret status was last updated.",
+          "format": "google-datetime",
           "type": "string"
         }
       },
@@ -2688,6 +3621,38 @@
       },
       "type": "object"
     },
+    "TokenUsage": {
+      "description": "Token usage associated with an AI scan.",
+      "id": "TokenUsage",
+      "properties": {
+        "cacheCount": {
+          "description": "Cache matched tokens for implicit cache.",
+          "format": "int64",
+          "type": "string"
+        },
+        "candidateCount": {
+          "description": "Tokens in the model response.",
+          "format": "int64",
+          "type": "string"
+        },
+        "promptCount": {
+          "description": "Tokens in the user request.",
+          "format": "int64",
+          "type": "string"
+        },
+        "thinkingCount": {
+          "description": "Tokens in the thinking output.",
+          "format": "int64",
+          "type": "string"
+        },
+        "toolUsePromptCount": {
+          "description": "Prompt tokens for using tools.",
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "UpgradeDistribution": {
       "description": "The Upgrade Distribution represents metadata about the Upgrade for each operating system (CPE). Some distributions have additional metadata around updates, classifying them into various categories and severities.",
       "id": "UpgradeDistribution",
@@ -2857,17 +3822,23 @@
           "$ref": "CVSS",
           "description": "The cvss v2 score for the vulnerability."
         },
+        "cvssV4": {
+          "$ref": "CVSS",
+          "description": "The cvss v4 score for the vulnerability."
+        },
         "cvssVersion": {
           "description": "Output only. CVSS version used to populate cvss_score and severity.",
           "enum": [
             "CVSS_VERSION_UNSPECIFIED",
             "CVSS_VERSION_2",
-            "CVSS_VERSION_3"
+            "CVSS_VERSION_3",
+            "CVSS_VERSION_4"
           ],
           "enumDescriptions": [
-            "",
-            "",
-            ""
+            "Unspecified.",
+            "CVSS v2.",
+            "CVSS v3.",
+            "CVSS v4."
           ],
           "type": "string"
         },
@@ -2895,6 +3866,11 @@
           ],
           "type": "string"
         },
+        "exploitability": {
+          "$ref": "Exploitability",
+          "description": "Output only. Rollup of exploitability across all PackageIssues in this occurrence.",
+          "readOnly": true
+        },
         "extraDetails": {
           "description": "Occurrence-specific extra details about the vulnerability.",
           "type": "string"
@@ -2920,6 +3896,10 @@
             "$ref": "RelatedUrl"
           },
           "type": "array"
+        },
+        "risk": {
+          "$ref": "Risk",
+          "description": "Risk information about the vulnerability, such as CISA, EPSS, etc."
         },
         "severity": {
           "description": "Output only. The note provider assigned severity of this vulnerability.",
@@ -2992,6 +3972,41 @@
         },
         "title": {
           "description": "The localized title of the update.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "WorkspacePolicyResult": {
+      "description": "Result of Workspace Policy scan.",
+      "id": "WorkspacePolicyResult",
+      "properties": {
+        "scanStatus": {
+          "description": "Status of the scan.",
+          "enum": [
+            "SCAN_STATUS_UNSPECIFIED",
+            "PERFORMED",
+            "NOT_PERFORMED"
+          ],
+          "enumDescriptions": [
+            "Unspecified scan status.",
+            "Scan was performed.",
+            "Scan was not performed."
+          ],
+          "type": "string"
+        },
+        "verdict": {
+          "description": "Verdict of the scan.",
+          "enum": [
+            "VERDICT_UNSPECIFIED",
+            "PASSED",
+            "FAILED"
+          ],
+          "enumDescriptions": [
+            "Unspecified verdict.",
+            "Scanner passed.",
+            "Scanner failed."
+          ],
           "type": "string"
         }
       },

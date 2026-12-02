@@ -400,7 +400,7 @@
       }
     }
   },
-  "revision": "20240708",
+  "revision": "20261115",
   "rootUrl": "https://searchconsole.googleapis.com/",
   "schemas": {
     "AmpInspectionResult": {
@@ -587,14 +587,16 @@
             "PAGE",
             "COUNTRY",
             "DEVICE",
-            "SEARCH_APPEARANCE"
+            "SEARCH_APPEARANCE",
+            "BRANDED_CLASSIFICATION"
           ],
           "enumDescriptions": [
             "",
             "",
             "",
             "",
-            ""
+            "",
+            "Filters by branded query classification (`BRANDED` or `NON_BRANDED`)."
           ],
           "type": "string"
         },
@@ -624,16 +626,25 @@
       "type": "object"
     },
     "ApiDimensionFilterGroup": {
-      "description": "A set of dimension value filters to test against each row. Only rows that pass all filter groups will be returned. All results within a filter group are either AND'ed or OR'ed together, depending on the group type selected. All filter groups are AND'ed together.",
+      "description": "A set of `dimension` value filters to test against each row. Only rows that pass all filter groups will be returned. All results within a filter group are either AND'ed or OR'ed together, depending on the group type selected. All filter groups are AND'ed together.",
       "id": "ApiDimensionFilterGroup",
       "properties": {
+        "filterLists": {
+          "description": "Optional. Unlike the `filters` field which only supports a single value per entry, `filter_lists` allows matching against a list of values for a single dimension in one filter. `filter_lists` supports `COUNTRY` and `DEVICE` dimensions only. The maximum number of `expressions` allowed in a single filter list is 1000.",
+          "items": {
+            "$ref": "ApiDimensionFilterList"
+          },
+          "type": "array"
+        },
         "filters": {
+          "description": "Optional. A list of single-value filters in this group. A list of multi-value dimension filters. A row matches if its value for the specified dimension matches any of the values in the filter list (implicit OR logic, e.g., `COUNTRY` is `'usa'` OR `'can'`).",
           "items": {
             "$ref": "ApiDimensionFilter"
           },
           "type": "array"
         },
         "groupType": {
+          "description": "Optional. The logic operator between filters of the same group.",
           "enum": [
             "AND"
           ],
@@ -641,6 +652,40 @@
             ""
           ],
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ApiDimensionFilterList": {
+      "description": "A filter that allows specifying multiple values for a single dimension. The matching logic is an implicit OR of equality matches (e.g., `COUNTRY` is `'usa'` OR `'can'`). Only supported for `COUNTRY` and `DEVICE`.",
+      "id": "ApiDimensionFilterList",
+      "properties": {
+        "dimension": {
+          "description": "Required. The dimension to filter by. Only supported for `COUNTRY` and `DEVICE`.",
+          "enum": [
+            "QUERY",
+            "PAGE",
+            "COUNTRY",
+            "DEVICE",
+            "SEARCH_APPEARANCE",
+            "BRANDED_CLASSIFICATION"
+          ],
+          "enumDescriptions": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "Filters by branded query classification (`BRANDED` or `NON_BRANDED`)."
+          ],
+          "type": "string"
+        },
+        "expressions": {
+          "description": "Required. The values to filter against. A row matches if its value for the specified `dimension` equals any of these `expressions` (implicit OR logic between the `expressions`). The maximum number of `expressions` allowed is 1000.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -867,6 +912,21 @@
         },
         "name": {
           "description": "The user-provided name of this item.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Metadata": {
+      "description": "An object that may be returned with your query results, providing context about the state of the data. When you request recent data (using `all` or `hourly_all` for `dataState`), some of the rows returned may represent data that is incomplete, which means that the data is still being collected and processed. This metadata object helps you identify exactly when this starts and ends. All dates and times provided in this object are in the `America/Los_Angeles` time zone. The specific field returned within this object depends on how you've grouped your data in the request. See details in inner fields.",
+      "id": "Metadata",
+      "properties": {
+        "firstIncompleteDate": {
+          "description": "The first date for which the data is still being collected and processed, presented in `YYYY-MM-DD` format (ISO-8601 extended local date format). This field is populated only when the request's `dataState` is \"`all`\", data is grouped by \"`DATE`\", and the requested date range contains incomplete data points. All values after the `first_incomplete_date` may still change noticeably.",
+          "type": "string"
+        },
+        "firstIncompleteHour": {
+          "description": "The first hour for which the data is still being collected and processed, presented in `YYYY-MM-DDThh:mm:ss[+|-]hh:mm` format (ISO-8601 extended offset date-time format). This field is populated only when the request's `dataState` is \"`hourly_all`\", data is grouped by \"`HOUR`\" and the requested date range contains incomplete data points. All values after the `first_incomplete_hour` may still change noticeably.",
           "type": "string"
         }
       },
@@ -1130,12 +1190,14 @@
           "enum": [
             "DATA_STATE_UNSPECIFIED",
             "FINAL",
-            "ALL"
+            "ALL",
+            "HOURLY_ALL"
           ],
           "enumDescriptions": [
             "Default value, should not be used.",
             "Include full final data only, without partial.",
-            "Include all data, full and partial."
+            "Include all data, full and partial.",
+            "Include hourly data, full and partial. Required when grouping by HOUR."
           ],
           "type": "string"
         },
@@ -1155,15 +1217,19 @@
               "PAGE",
               "COUNTRY",
               "DEVICE",
-              "SEARCH_APPEARANCE"
+              "SEARCH_APPEARANCE",
+              "HOUR",
+              "BRANDED_CLASSIFICATION"
             ],
             "enumDescriptions": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
+              "Group by date, which is returned in YYYY-MM-DD format, in PT time (UTC - 7:00/8:00).",
+              "Group by query string.",
+              "Group by page, a URI string.",
+              "Group by country, specified by 3-letter country code ([ISO 3166-1 alpha-3](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3)).",
+              "Group by device type (DESKTOP, MOBILE and TABLET).",
+              "Group by search result feature.",
+              "Group by hour, which is returned in YYYY-MM-DDThh:mm:ss[+|-]hh:mm format (ISO-8601 extended offset date-time format) in PT time (UTC - 7:00/8:00). Data is available up to 10 days. Requires setting the dataState to HOURLY_ALL.",
+              "Group by branded query classification (`BRANDED` and `NON_BRANDED`)."
             ],
             "type": "string"
           },
@@ -1186,7 +1252,8 @@
             "VIDEO",
             "NEWS",
             "DISCOVER",
-            "GOOGLE_NEWS"
+            "GOOGLE_NEWS",
+            "WEB_MULTIMODAL"
           ],
           "enumDescriptions": [
             "",
@@ -1194,7 +1261,8 @@
             "",
             "News tab in search.",
             "Discover.",
-            "Google News (news.google.com or mobile app)."
+            "Google News (news.google.com or mobile app).",
+            "Web multimodal search."
           ],
           "type": "string"
         },
@@ -1215,7 +1283,8 @@
             "VIDEO",
             "NEWS",
             "DISCOVER",
-            "GOOGLE_NEWS"
+            "GOOGLE_NEWS",
+            "WEB_MULTIMODAL"
           ],
           "enumDescriptions": [
             "",
@@ -1223,7 +1292,8 @@
             "",
             "News tab in search.",
             "Discover.",
-            "Google News (news.google.com or mobile app)."
+            "Google News (news.google.com or mobile app).",
+            "Web multimodal search."
           ],
           "type": "string"
         }
@@ -1234,6 +1304,10 @@
       "description": "A list of rows, one per result, grouped by key. Metrics in each row are aggregated for all data grouped by that key either by page or property, as specified by the aggregation type parameter.",
       "id": "SearchAnalyticsQueryResponse",
       "properties": {
+        "metadata": {
+          "$ref": "Metadata",
+          "description": "An object that may be returned with your query results, providing context about the state of the data. See details in Metadata object documentation."
+        },
         "responseAggregationType": {
           "description": "How the results were aggregated.",
           "enum": [
@@ -1333,6 +1407,7 @@
         },
         "mobileUsabilityResult": {
           "$ref": "MobileUsabilityInspectionResult",
+          "deprecated": true,
           "description": "Result of the Mobile usability analysis."
         },
         "richResultsResult": {
