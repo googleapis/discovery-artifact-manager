@@ -14,6 +14,9 @@
         "https://www.googleapis.com/auth/maps-platform.places.details": {
           "description": "Private Service: https://www.googleapis.com/auth/maps-platform.places.details"
         },
+        "https://www.googleapis.com/auth/maps-platform.places.getphotomedia": {
+          "description": "Private Service: https://www.googleapis.com/auth/maps-platform.places.getphotomedia"
+        },
         "https://www.googleapis.com/auth/maps-platform.places.nearbysearch": {
           "description": "Private Service: https://www.googleapis.com/auth/maps-platform.places.nearbysearch"
         },
@@ -27,9 +30,9 @@
   "baseUrl": "https://places.googleapis.com/",
   "batchPath": "batch",
   "canonicalName": "Maps Places",
-  "description": "",
+  "description": "The Places API allows developers to access a variety of search and retrieval endpoints for a Place.",
   "discoveryVersion": "v1",
-  "documentationLink": "https://mapsplatform.google.com/maps-products/#places-section",
+  "documentationLink": "https://developers.google.com/maps/documentation/places/web-service",
   "fullyEncodeReservedExpansion": true,
   "icons": {
     "x16": "http://www.google.com/images/icons/product/search-16.gif",
@@ -268,7 +271,8 @@
               },
               "scopes": [
                 "https://www.googleapis.com/auth/cloud-platform",
-                "https://www.googleapis.com/auth/maps-platform.places"
+                "https://www.googleapis.com/auth/maps-platform.places",
+                "https://www.googleapis.com/auth/maps-platform.places.getphotomedia"
               ]
             }
           }
@@ -276,7 +280,7 @@
       }
     }
   },
-  "revision": "20240729",
+  "revision": "20261101",
   "rootUrl": "https://places.googleapis.com/",
   "schemas": {
     "GoogleGeoTypeViewport": {
@@ -290,6 +294,120 @@
         "low": {
           "$ref": "GoogleTypeLatLng",
           "description": "Required. The low point of the viewport."
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1AddressDescriptor": {
+      "description": "A relational description of a location. Includes a ranked set of nearby landmarks and precise containing areas and their relationship to the target location.",
+      "id": "GoogleMapsPlacesV1AddressDescriptor",
+      "properties": {
+        "areas": {
+          "description": "A ranked list of containing or adjacent areas. The most recognizable and precise areas are ranked first.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1AddressDescriptorArea"
+          },
+          "type": "array"
+        },
+        "landmarks": {
+          "description": "A ranked list of nearby landmarks. The most recognizable and nearby landmarks are ranked first.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1AddressDescriptorLandmark"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1AddressDescriptorArea": {
+      "description": "Area information and the area's relationship with the target location. Areas includes precise sublocality, neighborhoods, and large compounds that are useful for describing a location.",
+      "id": "GoogleMapsPlacesV1AddressDescriptorArea",
+      "properties": {
+        "containment": {
+          "description": "Defines the spatial relationship between the target location and the area.",
+          "enum": [
+            "CONTAINMENT_UNSPECIFIED",
+            "WITHIN",
+            "OUTSKIRTS",
+            "NEAR"
+          ],
+          "enumDescriptions": [
+            "The containment is unspecified.",
+            "The target location is within the area region, close to the center.",
+            "The target location is within the area region, close to the edge.",
+            "The target location is outside the area region, but close by."
+          ],
+          "type": "string"
+        },
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The area's display name."
+        },
+        "name": {
+          "description": "The area's resource name.",
+          "type": "string"
+        },
+        "placeId": {
+          "description": "The area's place id.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1AddressDescriptorLandmark": {
+      "description": "Basic landmark information and the landmark's relationship with the target location. Landmarks are prominent places that can be used to describe a location.",
+      "id": "GoogleMapsPlacesV1AddressDescriptorLandmark",
+      "properties": {
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The landmark's display name."
+        },
+        "name": {
+          "description": "The landmark's resource name.",
+          "type": "string"
+        },
+        "placeId": {
+          "description": "The landmark's place id.",
+          "type": "string"
+        },
+        "spatialRelationship": {
+          "description": "Defines the spatial relationship between the target location and the landmark.",
+          "enum": [
+            "NEAR",
+            "WITHIN",
+            "BESIDE",
+            "ACROSS_THE_ROAD",
+            "DOWN_THE_ROAD",
+            "AROUND_THE_CORNER",
+            "BEHIND"
+          ],
+          "enumDescriptions": [
+            "This is the default relationship when nothing more specific below applies.",
+            "The landmark has a spatial geometry and the target is within its bounds.",
+            "The target is directly adjacent to the landmark.",
+            "The target is directly opposite the landmark on the other side of the road.",
+            "On the same route as the landmark but not besides or across.",
+            "Not on the same route as the landmark but a single turn away.",
+            "Close to the landmark's structure but further away from its street entrances."
+          ],
+          "type": "string"
+        },
+        "straightLineDistanceMeters": {
+          "description": "The straight line distance, in meters, between the center point of the target and the center point of the landmark. In some situations, this value can be longer than `travel_distance_meters`.",
+          "format": "float",
+          "type": "number"
+        },
+        "travelDistanceMeters": {
+          "description": "The travel distance, in meters, along the road network from the target to the landmark, if known. This value does not take into account the mode of transportation, such as walking, driving, or biking.",
+          "format": "float",
+          "type": "number"
+        },
+        "types": {
+          "description": "A set of type tags for this landmark. For a complete list of possible values, see https://developers.google.com/maps/documentation/places/web-service/place-types.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -317,12 +435,20 @@
       "description": "Request proto for AutocompletePlaces.",
       "id": "GoogleMapsPlacesV1AutocompletePlacesRequest",
       "properties": {
+        "includeFutureOpeningBusinesses": {
+          "description": "Optional. If true, include businesses that are not yet open but will open in the future.",
+          "type": "boolean"
+        },
+        "includePureServiceAreaBusinesses": {
+          "description": "Optional. Include pure service area businesses if the field is set to true. Pure service area business is a business that visits or delivers to customers directly but does not serve customers at their business address. For example, businesses like cleaning services or plumbers. Those businesses do not have a physical address or location on Google Maps. Places will not return fields including `location`, `plus_code`, and other location related fields for these businesses.",
+          "type": "boolean"
+        },
         "includeQueryPredictions": {
           "description": "Optional. If true, the response will include both Place and query predictions. Otherwise the response will only return Place predictions.",
           "type": "boolean"
         },
         "includedPrimaryTypes": {
-          "description": "Optional. Included primary Place type (for example, \"restaurant\" or \"gas_station\") in Place Types (https://developers.google.com/maps/documentation/places/web-service/place-types), or only `(regions)`, or only `(cities)`. A Place is only returned if its primary type is included in this list. Up to 5 values can be specified. If no types are specified, all Place types are returned.",
+          "description": "Optional. Included primary Place type (for example, \"restaurant\" or \"gas_station\") in [Place Types](https://developers.google.com/maps/documentation/places/web-service/place-types), or only `(regions)`, or only `(cities)`. A Place is only returned if its primary type is included in this list. Up to 5 values can be specified. If no types are specified, all Place types are returned.",
           "items": {
             "type": "string"
           },
@@ -554,37 +680,36 @@
           "$ref": "GoogleTypeLocalizedText",
           "description": "Content related to the topic."
         },
-        "references": {
-          "$ref": "GoogleMapsPlacesV1References",
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. References that are related to this block of content."
-        },
-        "topic": {
-          "description": "The topic of the content, for example \"overview\" or \"restaurant\".",
-          "type": "string"
+        "referencedPlaces": {
+          "description": "The list of resource names of the referenced places. This name can be used in other APIs that accept Place resource names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "type": "object"
     },
     "GoogleMapsPlacesV1ContextualContent": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. Content that is contextual to the place query.",
+      "description": "Content that is contextual to the place query.",
       "id": "GoogleMapsPlacesV1ContextualContent",
       "properties": {
         "justifications": {
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. Justifications for the place.",
+          "description": "Justifications for the place.",
           "items": {
             "$ref": "GoogleMapsPlacesV1ContextualContentJustification"
           },
           "type": "array"
         },
         "photos": {
-          "description": "Information (including references) about photos of this place, contexual to the place query.",
+          "description": "Information (including references) about photos of this place, contextual to the place query.",
           "items": {
             "$ref": "GoogleMapsPlacesV1Photo"
           },
           "type": "array"
         },
         "reviews": {
-          "description": "List of reviews about this place, contexual to the place query.",
+          "description": "List of reviews about this place, contextual to the place query.",
           "items": {
             "$ref": "GoogleMapsPlacesV1Review"
           },
@@ -594,22 +719,20 @@
       "type": "object"
     },
     "GoogleMapsPlacesV1ContextualContentJustification": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. Justifications for the place. Justifications answers the question of why a place could interest an end user.",
+      "description": "Justifications for the place. Justifications answers the question of why a place could interest an end user.",
       "id": "GoogleMapsPlacesV1ContextualContentJustification",
       "properties": {
         "businessAvailabilityAttributesJustification": {
-          "$ref": "GoogleMapsPlacesV1ContextualContentJustificationBusinessAvailabilityAttributesJustification",
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details."
+          "$ref": "GoogleMapsPlacesV1ContextualContentJustificationBusinessAvailabilityAttributesJustification"
         },
         "reviewJustification": {
-          "$ref": "GoogleMapsPlacesV1ContextualContentJustificationReviewJustification",
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details."
+          "$ref": "GoogleMapsPlacesV1ContextualContentJustificationReviewJustification"
         }
       },
       "type": "object"
     },
     "GoogleMapsPlacesV1ContextualContentJustificationBusinessAvailabilityAttributesJustification": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. BusinessAvailabilityAttributes justifications. This shows some attributes a business has that could interest an end user.",
+      "description": "BusinessAvailabilityAttributes justifications. This shows some attributes a business has that could interest an end user.",
       "id": "GoogleMapsPlacesV1ContextualContentJustificationBusinessAvailabilityAttributesJustification",
       "properties": {
         "delivery": {
@@ -628,7 +751,7 @@
       "type": "object"
     },
     "GoogleMapsPlacesV1ContextualContentJustificationReviewJustification": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. User review justifications. This highlights a section of the user review that would interest an end user. For instance, if the search query is \"firewood pizza\", the review justification highlights the text relevant to the search query.",
+      "description": "User review justifications. This highlights a section of the user review that would interest an end user. For instance, if the search query is \"firewood pizza\", the review justification highlights the text relevant to the search query.",
       "id": "GoogleMapsPlacesV1ContextualContentJustificationReviewJustification",
       "properties": {
         "highlightedText": {
@@ -733,7 +856,8 @@
             "EV_CONNECTOR_TYPE_CCS_COMBO_2",
             "EV_CONNECTOR_TYPE_TESLA",
             "EV_CONNECTOR_TYPE_UNSPECIFIED_GB_T",
-            "EV_CONNECTOR_TYPE_UNSPECIFIED_WALL_OUTLET"
+            "EV_CONNECTOR_TYPE_UNSPECIFIED_WALL_OUTLET",
+            "EV_CONNECTOR_TYPE_NACS"
           ],
           "enumDescriptions": [
             "Unspecified connector.",
@@ -745,7 +869,8 @@
             "Combined Charging System (AC and DC). Based on Type-2 Mennekes connector",
             "The generic TESLA connector. This is NACS in the North America but can be non-NACS in other parts of the world (e.g. CCS Combo 2 (CCS2) or GB/T). This value is less representative of an actual connector type, and more represents the ability to charge a Tesla brand vehicle at a Tesla owned charging station.",
             "GB/T type corresponds to the GB/T standard in China. This type covers all GB_T types.",
-            "Unspecified wall outlet."
+            "Unspecified wall outlet.",
+            "The North American Charging System (NACS), standardized as SAE J3400."
           ],
           "type": "string"
         }
@@ -772,13 +897,14 @@
       "properties": {
         "price": {
           "$ref": "GoogleTypeMoney",
-          "description": "The price of the fuel."
+          "description": "The price of the fuel. The price is per US liquid gallon in the United States, and per liter elsewhere. Prices do not distinguish between payment methods (cash or credit). When a station offers multiple prices for the same `FuelType`, the API returns the standard (highest) price."
         },
         "type": {
           "description": "The type of fuel.",
           "enum": [
             "FUEL_TYPE_UNSPECIFIED",
             "DIESEL",
+            "DIESEL_PLUS",
             "REGULAR_UNLEADED",
             "MIDGRADE",
             "PREMIUM",
@@ -793,6 +919,7 @@
             "LPG",
             "E80",
             "E85",
+            "E100",
             "METHANE",
             "BIO_DIESEL",
             "TRUCK_DIESEL"
@@ -800,6 +927,7 @@
           "enumDescriptions": [
             "Unspecified fuel type.",
             "Diesel fuel.",
+            "Diesel plus fuel.",
             "Regular unleaded.",
             "Midgrade.",
             "Premium.",
@@ -811,9 +939,10 @@
             "SP 98.",
             "SP 99.",
             "SP 100.",
-            "LPG.",
+            "Liquefied Petroleum Gas.",
             "E 80.",
             "E 85.",
+            "E 100.",
             "Methane.",
             "Bio-diesel.",
             "Truck diesel."
@@ -821,7 +950,7 @@
           "type": "string"
         },
         "updateTime": {
-          "description": "The time the fuel price was last updated.",
+          "description": "The time the fuel price was last updated. This represents the time when the specific fuel price offer was last observed or updated by the data provider.",
           "format": "google-datetime",
           "type": "string"
         }
@@ -838,6 +967,14 @@
             "$ref": "GoogleMapsPlacesV1AuthorAttribution"
           },
           "type": "array"
+        },
+        "flagContentUri": {
+          "description": "A link where users can flag a problem with the photo.",
+          "type": "string"
+        },
+        "googleMapsUri": {
+          "description": "A link to show the photo on Google Maps.",
+          "type": "string"
         },
         "heightPx": {
           "description": "The maximum available height, in pixels.",
@@ -886,6 +1023,10 @@
           },
           "type": "array"
         },
+        "addressDescriptor": {
+          "$ref": "GoogleMapsPlacesV1AddressDescriptor",
+          "description": "The address descriptor of the place. Address descriptors include additional information that help describe a location using landmarks and areas. See address descriptor regional coverage in https://developers.google.com/maps/documentation/geocoding/address-descriptors/coverage."
+        },
         "adrFormatAddress": {
           "description": "The place's address in adr microformat: http://microformats.org/wiki/adr.",
           "type": "string"
@@ -893,10 +1034,6 @@
         "allowsDogs": {
           "description": "Place allows dogs.",
           "type": "boolean"
-        },
-        "areaSummary": {
-          "$ref": "GoogleMapsPlacesV1PlaceAreaSummary",
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. AI-generated summary of the area that the place is in."
         },
         "attributions": {
           "description": "A set of data provider that must be shown with this result.",
@@ -911,15 +1048,28 @@
             "BUSINESS_STATUS_UNSPECIFIED",
             "OPERATIONAL",
             "CLOSED_TEMPORARILY",
-            "CLOSED_PERMANENTLY"
+            "CLOSED_PERMANENTLY",
+            "FUTURE_OPENING"
           ],
           "enumDescriptions": [
             "Default value. This value is unused.",
             "The establishment is operational, not necessarily open now.",
             "The establishment is temporarily closed.",
-            "The establishment is permanently closed."
+            "The establishment is permanently closed.",
+            "The establishment will open in the future."
           ],
           "type": "string"
+        },
+        "consumerAlert": {
+          "$ref": "GoogleMapsPlacesV1PlaceConsumerAlert",
+          "description": "The consumer alert message for the place when we detect suspicious review activity on a business or a business violates our policies."
+        },
+        "containingPlaces": {
+          "description": "List of places in which the current place is located.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1PlaceContainingPlace"
+          },
+          "type": "array"
         },
         "curbsidePickup": {
           "description": "Specifies if the business supports curbside pickup.",
@@ -927,7 +1077,7 @@
         },
         "currentOpeningHours": {
           "$ref": "GoogleMapsPlacesV1PlaceOpeningHours",
-          "description": "The hours of operation for the next seven days (including today). The time period starts at midnight on the date of the request and ends at 11:59 pm six days later. This field includes the special_days subfield of all hours, set for dates that have exceptional hours."
+          "description": "The hours of operation for the next seven days (including today) incorporating any special opening hours. The time period starts at midnight on the date of the request and ends at 11:59 pm six days later. If the actual opening hours are outside of this range, the opening hours will be truncated. For example, if a place is open from 10pm yesterday to 6am today, the opening hours will be truncated to 12am today to 6am today. This field includes the special_days subfield of all hours, set for dates that have exceptional hours."
         },
         "currentSecondaryOpeningHours": {
           "description": "Contains an array of entries for the next seven days including information about secondary hours of a business. Secondary hours are different from a business's main hours. For example, a restaurant can specify drive through hours or delivery hours as its secondary hours. This field populates the type subfield, which draws from a predefined list of opening hours types (such as DRIVE_THROUGH, PICKUP, or TAKEOUT) based on the types of the place. This field includes the special_days subfield of all hours, set for dates that have exceptional hours.",
@@ -952,6 +1102,17 @@
           "$ref": "GoogleTypeLocalizedText",
           "description": "Contains a summary of the place. A summary is comprised of a textual overview, and also includes the language code for these if applicable. Summary text must be presented as-is and can not be modified or altered."
         },
+        "entrances": {
+          "description": "Entrances for this destination.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1PlaceEntrance"
+          },
+          "type": "array"
+        },
+        "evChargeAmenitySummary": {
+          "$ref": "GoogleMapsPlacesV1PlaceEvChargeAmenitySummary",
+          "description": "The summary of amenities near the EV charging station."
+        },
         "evChargeOptions": {
           "$ref": "GoogleMapsPlacesV1EVChargeOptions",
           "description": "Information of ev charging options."
@@ -966,7 +1127,7 @@
         },
         "generativeSummary": {
           "$ref": "GoogleMapsPlacesV1PlaceGenerativeSummary",
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. AI-generated summary of the place."
+          "description": "AI-generated summary of the place."
         },
         "goodForChildren": {
           "description": "Place is good for children.",
@@ -979,6 +1140,14 @@
         "goodForWatchingSports": {
           "description": "Place is suitable for watching sports.",
           "type": "boolean"
+        },
+        "googleMapsLinks": {
+          "$ref": "GoogleMapsPlacesV1PlaceGoogleMapsLinks",
+          "description": "Links to trigger different Google Maps actions."
+        },
+        "googleMapsTypeLabel": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The type label of the place on Google Maps, localized to the request language if applicable, for example, \"Restaurant\", \"Cafe\", \"Airport\", etc. The type label may be different from the primary type display name and may not be a supported type in [Places API Place Types table](https://developers.google.com/maps/documentation/places/web-service/place-types)."
         },
         "googleMapsUri": {
           "description": "A URL providing more information about this place.",
@@ -1012,6 +1181,14 @@
           "description": "Place has a children's menu.",
           "type": "boolean"
         },
+        "movedPlace": {
+          "description": "If this Place is permanently closed and has moved to a new Place, this field contains the new Place's resource name, in `places/{place_id}` format. If this Place moved multiple times, this field will represent the first moved place. This field will not be populated if this Place has not moved.",
+          "type": "string"
+        },
+        "movedPlaceId": {
+          "description": "If this Place is permanently closed and has moved to a new Place, this field contains the new Place's place ID. If this Place moved multiple times, this field will represent the first moved Place. This field will not be populated if this Place has not moved.",
+          "type": "string"
+        },
         "name": {
           "description": "This Place's resource name, in `places/{place_id}` format. Can be used to look up the Place.",
           "type": "string"
@@ -1019,6 +1196,21 @@
         "nationalPhoneNumber": {
           "description": "A human-readable phone number for the place, in national format.",
           "type": "string"
+        },
+        "navigationPoints": {
+          "description": "Navigation points for this destination.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1PlaceNavigationPoint"
+          },
+          "type": "array"
+        },
+        "neighborhoodSummary": {
+          "$ref": "GoogleMapsPlacesV1PlaceNeighborhoodSummary",
+          "description": "A summary of points of interest near the place."
+        },
+        "openingDate": {
+          "$ref": "GoogleTypeDate",
+          "description": "The date this place will open in the future. This field is only populated if the business status is FUTURE_OPENING."
         },
         "outdoorSeating": {
           "description": "Place provides outdoor seating.",
@@ -1043,6 +1235,10 @@
           "$ref": "GoogleMapsPlacesV1PlacePlusCode",
           "description": "Plus code of the place location lat/long."
         },
+        "postalAddress": {
+          "$ref": "GoogleTypePostalAddress",
+          "description": "The address in postal address format."
+        },
         "priceLevel": {
           "description": "Price level of the place.",
           "enum": [
@@ -1063,13 +1259,21 @@
           ],
           "type": "string"
         },
+        "priceRange": {
+          "$ref": "GoogleMapsPlacesV1PriceRange",
+          "description": "The price range associated with a Place."
+        },
         "primaryType": {
-          "description": "The primary type of the given result. This type must one of the Places API supported types. For example, \"restaurant\", \"cafe\", \"airport\", etc. A place can only have a single primary type. For the complete list of possible values, see Table A and Table B at https://developers.google.com/maps/documentation/places/web-service/place-types",
+          "description": "The primary type of the given result. This type must be one of the Places API supported types. For example, \"restaurant\", \"cafe\", \"airport\", etc. A place can only have a single primary type. For the complete list of possible values, see Table A and Table B at https://developers.google.com/maps/documentation/places/web-service/place-types. The primary type may be missing if the place's primary type is not a supported type. When a primary type is present, it is always one of the types in the `types` field.",
           "type": "string"
         },
         "primaryTypeDisplayName": {
           "$ref": "GoogleTypeLocalizedText",
-          "description": "The display name of the primary type, localized to the request language if applicable. For the complete list of possible values, see Table A and Table B at https://developers.google.com/maps/documentation/places/web-service/place-types"
+          "description": "The display name of the primary type, localized to the request language if applicable. For the complete list of possible values, see Table A and Table B at https://developers.google.com/maps/documentation/places/web-service/place-types. The primary type may be missing if the place's primary type is not a supported type."
+        },
+        "pureServiceAreaBusiness": {
+          "description": "Indicates whether the place is a pure service area business. Pure service area business is a business that visits or delivers to customers directly but does not serve customers at their business address. For example, businesses like cleaning services or plumbers. Those businesses may not have a physical address or location on Google Maps.",
+          "type": "boolean"
         },
         "rating": {
           "description": "A rating between 1.0 and 5.0, based on user reviews of this place.",
@@ -1078,7 +1282,7 @@
         },
         "regularOpeningHours": {
           "$ref": "GoogleMapsPlacesV1PlaceOpeningHours",
-          "description": "The regular hours of operation."
+          "description": "The regular hours are the hours of operation for a place on a typical schedule. Note that if a place is always open (24 hours), the `close` field will not be set. Clients can rely on always open (24 hours) being represented as an [`open`](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places#Period) period containing [`day`](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places#Point) with value `0`, [`hour`](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places#Point) with value `0`, and [`minute`](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places#Point) with value `0`."
         },
         "regularSecondaryOpeningHours": {
           "description": "Contains an array of entries for information about regular secondary hours of a business. Secondary hours are different from a business's main hours. For example, a restaurant can specify drive through hours or delivery hours as its secondary hours. This field populates the type subfield, which draws from a predefined list of opening hours types (such as DRIVE_THROUGH, PICKUP, or TAKEOUT) based on the types of the place.",
@@ -1094,6 +1298,10 @@
         "restroom": {
           "description": "Place has restroom.",
           "type": "boolean"
+        },
+        "reviewSummary": {
+          "$ref": "GoogleMapsPlacesV1PlaceReviewSummary",
+          "description": "AI-generated summary of the place using user reviews."
         },
         "reviews": {
           "description": "List of reviews about this place, sorted by relevance. A maximum of 5 reviews can be returned.",
@@ -1147,7 +1355,7 @@
           "type": "string"
         },
         "subDestinations": {
-          "description": "A list of sub destinations related to the place.",
+          "description": "A list of sub-destinations related to the place.",
           "items": {
             "$ref": "GoogleMapsPlacesV1PlaceSubDestination"
           },
@@ -1156,6 +1364,14 @@
         "takeout": {
           "description": "Specifies if the business supports takeout.",
           "type": "boolean"
+        },
+        "timeZone": {
+          "$ref": "GoogleTypeTimeZone",
+          "description": "IANA Time Zone Database time zone. For example \"America/New_York\"."
+        },
+        "transitStation": {
+          "$ref": "GoogleMapsPlacesV1TransitStation",
+          "description": "The transit station information for the place."
         },
         "types": {
           "description": "A set of type tags for this result. For example, \"political\" and \"locality\". For the complete list of possible values, see Table A and Table B at https://developers.google.com/maps/documentation/places/web-service/place-types",
@@ -1176,7 +1392,7 @@
         },
         "viewport": {
           "$ref": "GoogleGeoTypeViewport",
-          "description": "A viewport suitable for displaying the place on an average-sized map."
+          "description": "A viewport suitable for displaying the place on an average-sized map. This viewport should not be used as the physical boundary or the service area of the business."
         },
         "websiteUri": {
           "description": "The authoritative website for this place, e.g. a business' homepage. Note that for places that are part of a chain (e.g. an IKEA store), this will usually be the website for the individual store, not the overall chain.",
@@ -1234,20 +1450,6 @@
       },
       "type": "object"
     },
-    "GoogleMapsPlacesV1PlaceAreaSummary": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. AI-generated summary of the area that the place is in.",
-      "id": "GoogleMapsPlacesV1PlaceAreaSummary",
-      "properties": {
-        "contentBlocks": {
-          "description": "Content blocks that compose the area summary. Each block has a separate topic about the area.",
-          "items": {
-            "$ref": "GoogleMapsPlacesV1ContentBlock"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
     "GoogleMapsPlacesV1PlaceAttribution": {
       "description": "Information about data providers of this place.",
       "id": "GoogleMapsPlacesV1PlaceAttribution",
@@ -1263,21 +1465,251 @@
       },
       "type": "object"
     },
+    "GoogleMapsPlacesV1PlaceConsumerAlert": {
+      "description": "The consumer alert message for the place when we detect suspicious review activity on a business or a business violates our policies.",
+      "id": "GoogleMapsPlacesV1PlaceConsumerAlert",
+      "properties": {
+        "details": {
+          "$ref": "GoogleMapsPlacesV1PlaceConsumerAlertDetails",
+          "description": "The details of the consumer alert message."
+        },
+        "languageCode": {
+          "description": "The language code of the consumer alert message. This is a BCP 47 language code.",
+          "type": "string"
+        },
+        "overview": {
+          "description": "The overview of the consumer alert message.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceConsumerAlertDetails": {
+      "description": "The details of the consumer alert message.",
+      "id": "GoogleMapsPlacesV1PlaceConsumerAlertDetails",
+      "properties": {
+        "aboutLink": {
+          "$ref": "GoogleMapsPlacesV1PlaceConsumerAlertDetailsLink",
+          "description": "The link to show together with the description to provide more information."
+        },
+        "description": {
+          "description": "The description of the consumer alert message.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The title to show together with the description.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceConsumerAlertDetailsLink": {
+      "description": "The link to show together with the description to provide more information.",
+      "id": "GoogleMapsPlacesV1PlaceConsumerAlertDetailsLink",
+      "properties": {
+        "title": {
+          "description": "The title to show for the link.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "The uri of the link.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceContainingPlace": {
+      "description": "Info about the place in which this place is located.",
+      "id": "GoogleMapsPlacesV1PlaceContainingPlace",
+      "properties": {
+        "id": {
+          "description": "The place id of the place in which this place is located.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The resource name of the place in which this place is located.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceEntrance": {
+      "description": "An entrance is a single latitude/longitude coordinate pair that defines the location of an entry and exit point for a place.",
+      "id": "GoogleMapsPlacesV1PlaceEntrance",
+      "properties": {
+        "location": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "The location of the entrance."
+        },
+        "tags": {
+          "description": "A list of tags that describe the entrance.",
+          "items": {
+            "enum": [
+              "TAG_UNSPECIFIED",
+              "PREFERRED"
+            ],
+            "enumDescriptions": [
+              "Not used.",
+              "The entrance likely provides physical access to the primary place in the returned destination. A place can have multiple preferred entrances. If an entrance does not have this tag, it means the entrance is physically on the same building as the primary place, but does not necessarily provide access to the place. For example, if the primary place is a restaurant in a strip mall, the \"PREFERRED\" entrances will be the ones that likely lead into the restaurant itself, while the other returned entrances will be other entrances for the building, such as entrances into other restaurants in the strip mall. If the primary place is a building itself, the `PREFERRED` entrances will be the ones that lead into the \"main\" part of the building. For example, in a shopping center the `PREFERRED` entrances will be the ones that allow access to the main foyer area, but if an entrance only provides access to a store on the side of the building, it won't be a `PREFERRED` entrance. Note: a `PREFERRED` entrance might not provide access to the primary place, and a non-`PREFERRED` entrance might provide access to the primary place."
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceEvChargeAmenitySummary": {
+      "description": "The summary of amenities near the EV charging station. This only applies to places with type `electric_vehicle_charging_station`. The `overview` field is guaranteed to be provided while the other fields are optional.",
+      "id": "GoogleMapsPlacesV1PlaceEvChargeAmenitySummary",
+      "properties": {
+        "coffee": {
+          "$ref": "GoogleMapsPlacesV1ContentBlock",
+          "description": "A summary of the nearby coffee options."
+        },
+        "disclosureText": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The AI disclosure message \"Summarized with Gemini\" (and its localized variants). This will be in the language specified in the request if available."
+        },
+        "flagContentUri": {
+          "description": "A link where users can flag a problem with the summary.",
+          "type": "string"
+        },
+        "overview": {
+          "$ref": "GoogleMapsPlacesV1ContentBlock",
+          "description": "An overview of the available amenities. This is guaranteed to be provided."
+        },
+        "restaurant": {
+          "$ref": "GoogleMapsPlacesV1ContentBlock",
+          "description": "A summary of the nearby restaurants."
+        },
+        "store": {
+          "$ref": "GoogleMapsPlacesV1ContentBlock",
+          "description": "A summary of the nearby stores."
+        }
+      },
+      "type": "object"
+    },
     "GoogleMapsPlacesV1PlaceGenerativeSummary": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. AI-generated summary of the place.",
+      "description": "AI-generated summary of the place.",
       "id": "GoogleMapsPlacesV1PlaceGenerativeSummary",
       "properties": {
-        "description": {
+        "disclosureText": {
           "$ref": "GoogleTypeLocalizedText",
-          "description": "The detailed description of the place."
+          "description": "The AI disclosure message \"Summarized with Gemini\" (and its localized variants). This will be in the language specified in the request if available."
         },
         "overview": {
           "$ref": "GoogleTypeLocalizedText",
           "description": "The overview of the place."
         },
-        "references": {
-          "$ref": "GoogleMapsPlacesV1References",
-          "description": "References that are used to generate the summary description."
+        "overviewFlagContentUri": {
+          "description": "A link where users can flag a problem with the overview summary.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceGoogleMapsLinks": {
+      "description": "Links to trigger different Google Maps actions.",
+      "id": "GoogleMapsPlacesV1PlaceGoogleMapsLinks",
+      "properties": {
+        "directionsUri": {
+          "description": "A link to show the directions to the place. The link only populates the destination location and uses the default travel mode `DRIVE`.",
+          "type": "string"
+        },
+        "photosUri": {
+          "description": "A link to show photos of this place on Google Maps.",
+          "type": "string"
+        },
+        "placeUri": {
+          "description": "A link to show this place.",
+          "type": "string"
+        },
+        "reviewsUri": {
+          "description": "A link to show reviews of this place on Google Maps.",
+          "type": "string"
+        },
+        "writeAReviewUri": {
+          "description": "A link to write a review for this place on Google Maps.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceNavigationPoint": {
+      "description": "A navigation point is a location next to a road where navigation can end.",
+      "id": "GoogleMapsPlacesV1PlaceNavigationPoint",
+      "properties": {
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The display name of this navigation point. For example, \"5th Ave\" or \"Gate B\"."
+        },
+        "location": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "A point next to the road segment where navigation should end. The point is intentionally slightly offset from the road's centerline to clearly mark the side of the road where the place is located."
+        },
+        "navigationPointToken": {
+          "description": "A token that can be used to identify this navigation point.",
+          "type": "string"
+        },
+        "travelModes": {
+          "description": "Travel modes that are appropriate for this navigation point.",
+          "items": {
+            "enum": [
+              "TRAVEL_MODE_UNSPECIFIED",
+              "DRIVE",
+              "WALK"
+            ],
+            "enumDescriptions": [
+              "Not used.",
+              "Suitable for driving.",
+              "Suitable for walking."
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "usages": {
+          "description": "Lists `usages` supported by this navigation point. If empty, it does not necessarily mean its usage is restricted in any way. All navigation points can be used for general navigation.",
+          "items": {
+            "enum": [
+              "USAGE_UNSPECIFIED",
+              "DROPOFF",
+              "PICKUP",
+              "PARKING"
+            ],
+            "enumDescriptions": [
+              "Not used.",
+              "Suitable for dropping off a passenger. For example, a rideshare drop off location.",
+              "Suitable for picking up a passenger. For example, a rideshare pick up location.",
+              "Suitable for parking. For example, within a parking lot."
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PlaceNeighborhoodSummary": {
+      "description": "A summary of points of interest near the place.",
+      "id": "GoogleMapsPlacesV1PlaceNeighborhoodSummary",
+      "properties": {
+        "description": {
+          "$ref": "GoogleMapsPlacesV1ContentBlock",
+          "description": "A detailed description of the neighborhood."
+        },
+        "disclosureText": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The AI disclosure message \"Summarized with Gemini\" (and its localized variants). This will be in the language specified in the request if available."
+        },
+        "flagContentUri": {
+          "description": "A link where users can flag a problem with the summary.",
+          "type": "string"
+        },
+        "overview": {
+          "$ref": "GoogleMapsPlacesV1ContentBlock",
+          "description": "An overview summary of the neighborhood."
         }
       },
       "type": "object"
@@ -1286,12 +1718,22 @@
       "description": "Information about business hour of the place.",
       "id": "GoogleMapsPlacesV1PlaceOpeningHours",
       "properties": {
+        "nextCloseTime": {
+          "description": "The next time the current opening hours period ends up to 7 days in the future. This field is only populated if the opening hours period is active at the time of serving the request.",
+          "format": "google-datetime",
+          "type": "string"
+        },
+        "nextOpenTime": {
+          "description": "The next time the current opening hours period starts up to 7 days in the future. This field is only populated if the opening hours period is not active at the time of serving the request.",
+          "format": "google-datetime",
+          "type": "string"
+        },
         "openNow": {
           "description": "Whether the opening hours period is currently active. For regular opening hours and current opening hours, this field means whether the place is open. For secondary opening hours and current secondary opening hours, this field means whether the secondary hours of this place is active.",
           "type": "boolean"
         },
         "periods": {
-          "description": "The periods that this place is open during the week. The periods are in chronological order, starting with Sunday in the place-local timezone. An empty (but not absent) value indicates a place that is never open, e.g. because it is closed temporarily for renovations.",
+          "description": "The periods that this place is open during the week. The periods are in chronological order, in the place-local timezone. An empty (but not absent) value indicates a place that is never open, e.g. because it is closed temporarily for renovations. The starting day of `periods` is NOT fixed and should not be assumed to be Sunday. The API determines the start day based on a variety of factors. For example, for a 24/7 business, the first period may begin on the day of the request. For other businesses, it might be the first day of the week that they are open. NOTE: The ordering of the `periods` array is independent of the ordering of the `weekday_descriptions` array. Do not assume they will begin on the same day.",
           "items": {
             "$ref": "GoogleMapsPlacesV1PlaceOpeningHoursPeriod"
           },
@@ -1341,7 +1783,7 @@
           "type": "array"
         },
         "weekdayDescriptions": {
-          "description": "Localized strings describing the opening hours of this place, one string for each day of the week. Will be empty if the hours are unknown or could not be converted to localized text. Example: \"Sun: 18:00\u201306:00\"",
+          "description": "Localized strings describing the opening hours of this place, one string for each day of the week. NOTE: The order of the days and the start of the week is determined by the locale (language and region). The ordering of the `periods` array is independent of the ordering of the `weekday_descriptions` array. Do not assume they will begin on the same day. Will be empty if the hours are unknown or could not be converted to localized text. Example: \"Sun: 18:00\u201306:00\"",
           "items": {
             "type": "string"
           },
@@ -1379,12 +1821,12 @@
           "type": "integer"
         },
         "hour": {
-          "description": "The hour in 2 digits. Ranges from 00 to 23.",
+          "description": "The hour in 24 hour format. Ranges from 0 to 23.",
           "format": "int32",
           "type": "integer"
         },
         "minute": {
-          "description": "The minute in 2 digits. Ranges from 00 to 59.",
+          "description": "The minute. Ranges from 0 to 59.",
           "format": "int32",
           "type": "integer"
         },
@@ -1479,38 +1921,66 @@
       },
       "type": "object"
     },
+    "GoogleMapsPlacesV1PlaceReviewSummary": {
+      "description": "AI-generated summary of the place using user reviews.",
+      "id": "GoogleMapsPlacesV1PlaceReviewSummary",
+      "properties": {
+        "disclosureText": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The AI disclosure message \"Summarized with Gemini\" (and its localized variants). This will be in the language specified in the request if available."
+        },
+        "flagContentUri": {
+          "description": "A link where users can flag a problem with the summary.",
+          "type": "string"
+        },
+        "reviewsUri": {
+          "description": "A link to show reviews of this place on Google Maps.",
+          "type": "string"
+        },
+        "text": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The summary of user reviews."
+        }
+      },
+      "type": "object"
+    },
     "GoogleMapsPlacesV1PlaceSubDestination": {
-      "description": "Place resource name and id of sub destinations that relate to the place. For example, different terminals are different destinations of an airport.",
+      "description": "Sub-destinations are specific places associated with a main place. These provide more specific destinations for users who are searching within a large or complex place, like an airport, national park, university, or stadium. For example, sub-destinations at an airport might include associated terminals and parking lots. Sub-destinations return the place ID and place resource name, which can be used in subsequent Place Details (New) requests to fetch richer details, including the sub-destination's display name and location.",
       "id": "GoogleMapsPlacesV1PlaceSubDestination",
       "properties": {
         "id": {
-          "description": "The place id of the sub destination.",
+          "description": "The place id of the sub-destination.",
           "type": "string"
         },
         "name": {
-          "description": "The resource name of the sub destination.",
+          "description": "The resource name of the sub-destination.",
           "type": "string"
         }
       },
       "type": "object"
     },
-    "GoogleMapsPlacesV1References": {
-      "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. Reference that the generative content is related to.",
-      "id": "GoogleMapsPlacesV1References",
+    "GoogleMapsPlacesV1Polyline": {
+      "description": "A route polyline. Only supports an [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm), which can be passed as a string and includes compression with minimal lossiness. This is the Routes API default output.",
+      "id": "GoogleMapsPlacesV1Polyline",
       "properties": {
-        "places": {
-          "description": "The list of resource names of the referenced places. This name can be used in other APIs that accept Place resource names.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+        "encodedPolyline": {
+          "description": "An [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm), as returned by the [Routes API by default](https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRoutes#polylineencoding). See the [encoder](https://developers.google.com/maps/documentation/utilities/polylineutility) and [decoder](https://developers.google.com/maps/documentation/routes/polylinedecoder) tools.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1PriceRange": {
+      "description": "The price range associated with a Place. `end_price` could be unset, which indicates a range without upper bound (e.g. \"More than $100\").",
+      "id": "GoogleMapsPlacesV1PriceRange",
+      "properties": {
+        "endPrice": {
+          "$ref": "GoogleTypeMoney",
+          "description": "The high end of the price range (exclusive). Price should be lower than this amount."
         },
-        "reviews": {
-          "description": "Reviews that serve as references.",
-          "items": {
-            "$ref": "GoogleMapsPlacesV1Review"
-          },
-          "type": "array"
+        "startPrice": {
+          "$ref": "GoogleTypeMoney",
+          "description": "The low end of the price range (inclusive). Price should be at or above this amount."
         }
       },
       "type": "object"
@@ -1522,6 +1992,14 @@
         "authorAttribution": {
           "$ref": "GoogleMapsPlacesV1AuthorAttribution",
           "description": "This review's author."
+        },
+        "flagContentUri": {
+          "description": "A link where users can flag a problem with the review.",
+          "type": "string"
+        },
+        "googleMapsUri": {
+          "description": "A link to show the review on Google Maps.",
+          "type": "string"
         },
         "name": {
           "description": "A reference representing this place review which may be used to look up this place review again (also called the API \"resource\" name: `places/{place_id}/reviews/{review}`).",
@@ -1548,6 +2026,117 @@
         "text": {
           "$ref": "GoogleTypeLocalizedText",
           "description": "The localized text of the review."
+        },
+        "visitDate": {
+          "$ref": "GoogleTypeDate",
+          "description": "The date when the author visited the place. This is truncated to the year and month of the visit."
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1RouteModifiers": {
+      "description": "Encapsulates a set of optional conditions to satisfy when calculating the routes.",
+      "id": "GoogleMapsPlacesV1RouteModifiers",
+      "properties": {
+        "avoidFerries": {
+          "description": "Optional. When set to true, avoids ferries where reasonable, giving preference to routes not containing ferries. Applies only to the `DRIVE` and `TWO_WHEELER` `TravelMode`.",
+          "type": "boolean"
+        },
+        "avoidHighways": {
+          "description": "Optional. When set to true, avoids highways where reasonable, giving preference to routes not containing highways. Applies only to the `DRIVE` and `TWO_WHEELER` `TravelMode`.",
+          "type": "boolean"
+        },
+        "avoidIndoor": {
+          "description": "Optional. When set to true, avoids navigating indoors where reasonable, giving preference to routes not containing indoor navigation. Applies only to the `WALK` `TravelMode`.",
+          "type": "boolean"
+        },
+        "avoidTolls": {
+          "description": "Optional. When set to true, avoids toll roads where reasonable, giving preference to routes not containing toll roads. Applies only to the `DRIVE` and `TWO_WHEELER` `TravelMode`.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1RoutingParameters": {
+      "description": "Parameters to configure the routing calculations to the places in the response, both along a route (where result ranking will be influenced) and for calculating travel times on results.",
+      "id": "GoogleMapsPlacesV1RoutingParameters",
+      "properties": {
+        "origin": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "Optional. An explicit routing origin that overrides the origin defined in the polyline. By default, the polyline origin is used."
+        },
+        "routeModifiers": {
+          "$ref": "GoogleMapsPlacesV1RouteModifiers",
+          "description": "Optional. The route modifiers."
+        },
+        "routingPreference": {
+          "description": "Optional. Specifies how to compute the routing summaries. The server attempts to use the selected routing preference to compute the route. The traffic aware routing preference is only available for the `DRIVE` or `TWO_WHEELER` `travelMode`.",
+          "enum": [
+            "ROUTING_PREFERENCE_UNSPECIFIED",
+            "TRAFFIC_UNAWARE",
+            "TRAFFIC_AWARE",
+            "TRAFFIC_AWARE_OPTIMAL"
+          ],
+          "enumDescriptions": [
+            "No routing preference specified. Default to `TRAFFIC_UNAWARE`.",
+            "Computes routes without taking live traffic conditions into consideration. Suitable when traffic conditions don't matter or are not applicable. Using this value produces the lowest latency. Note: For `TravelMode` `DRIVE` and `TWO_WHEELER`, the route and duration chosen are based on road network and average time-independent traffic conditions, not current road conditions. Consequently, routes may include roads that are temporarily closed. Results for a given request may vary over time due to changes in the road network, updated average traffic conditions, and the distributed nature of the service. Results may also vary between nearly-equivalent routes at any time or frequency.",
+            "Calculates routes taking live traffic conditions into consideration. In contrast to `TRAFFIC_AWARE_OPTIMAL`, some optimizations are applied to significantly reduce latency.",
+            "Calculates the routes taking live traffic conditions into consideration, without applying most performance optimizations. Using this value produces the highest latency."
+          ],
+          "type": "string"
+        },
+        "travelMode": {
+          "description": "Optional. The travel mode.",
+          "enum": [
+            "TRAVEL_MODE_UNSPECIFIED",
+            "DRIVE",
+            "BICYCLE",
+            "WALK",
+            "TWO_WHEELER"
+          ],
+          "enumDescriptions": [
+            "No travel mode specified. Defaults to `DRIVE`.",
+            "Travel by passenger car.",
+            "Travel by bicycle. Not supported with `search_along_route_parameters`.",
+            "Travel by walking. Not supported with `search_along_route_parameters`.",
+            "Motorized two wheeled vehicles of all kinds such as scooters and motorcycles. Note that this is distinct from the `BICYCLE` travel mode which covers human-powered transport. Not supported with `search_along_route_parameters`. Only supported in those countries listed at [Countries and regions supported for two-wheeled vehicles](https://developers.google.com/maps/documentation/routes/coverage-two-wheeled)."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1RoutingSummary": {
+      "description": "The duration and distance from the routing origin to a place in the response, and a second leg from that place to the destination, if requested. **Note:** Adding `routingSummaries` in the field mask without also including either the `routingParameters.origin` parameter or the `searchAlongRouteParameters.polyline.encodedPolyline` parameter in the request causes an error.",
+      "id": "GoogleMapsPlacesV1RoutingSummary",
+      "properties": {
+        "directionsUri": {
+          "description": "A link to show directions on Google Maps using the waypoints from the given routing summary. The route generated by this link is not guaranteed to be the same as the route used to generate the routing summary. The link uses information provided in the request, from fields including `routingParameters` and `searchAlongRouteParameters` when applicable, to generate the directions link.",
+          "type": "string"
+        },
+        "legs": {
+          "description": "The legs of the trip. When you calculate travel duration and distance from a set origin, `legs` contains a single leg containing the duration and distance from the origin to the destination. When you do a search along route, `legs` contains two legs: one from the origin to place, and one from the place to the destination.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1RoutingSummaryLeg"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1RoutingSummaryLeg": {
+      "description": "A leg is a single portion of a journey from one location to another.",
+      "id": "GoogleMapsPlacesV1RoutingSummaryLeg",
+      "properties": {
+        "distanceMeters": {
+          "description": "The distance of this leg of the trip.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "duration": {
+          "description": "The time it takes to complete this leg of the trip.",
+          "format": "google-duration",
+          "type": "string"
         }
       },
       "type": "object"
@@ -1569,6 +2158,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "includeFutureOpeningBusinesses": {
+          "description": "Optional. If true, include businesses that are not yet open but will open in the future.",
+          "type": "boolean"
         },
         "includedPrimaryTypes": {
           "description": "Included primary Place type (e.g. \"restaurant\" or \"gas_station\") from https://developers.google.com/maps/documentation/places/web-service/place-types. A place can only have a single primary type from the supported types table associated with it. Up to 50 types from [Table A](https://developers.google.com/maps/documentation/places/web-service/place-types#table-a) may be specified. If there are any conflicting primary types, i.e. a type appears in both included_primary_types and excluded_primary_types, an INVALID_ARGUMENT error is returned. If a Place type is specified with multiple type restrictions, only places that satisfy all of the restrictions are returned. For example, if we have {included_types = [\"restaurant\"], excluded_primary_types = [\"restaurant\"]}, the returned places provide \"restaurant\" related services but do not operate primarily as \"restaurants\".",
@@ -1614,6 +2207,10 @@
         "regionCode": {
           "description": "The Unicode country/region code (CLDR) of the location where the request is coming from. This parameter is used to display the place details, like region-specific place name, if available. The parameter can affect results based on applicable law. For more information, see https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html. Note that 3-digit region codes are not currently supported.",
           "type": "string"
+        },
+        "routingParameters": {
+          "$ref": "GoogleMapsPlacesV1RoutingParameters",
+          "description": "Optional. Parameters that affect the routing to the search results."
         }
       },
       "type": "object"
@@ -1639,6 +2236,13 @@
             "$ref": "GoogleMapsPlacesV1Place"
           },
           "type": "array"
+        },
+        "routingSummaries": {
+          "description": "A list of routing summaries where each entry associates to the corresponding place in the same index in the `places` field. If the routing summary is not available for one of the places, it will contain an empty entry. This list should have as many entries as the list of places if requested.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1RoutingSummary"
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -1650,6 +2254,14 @@
         "evOptions": {
           "$ref": "GoogleMapsPlacesV1SearchTextRequestEVOptions",
           "description": "Optional. Set the searchable EV options of a place search request."
+        },
+        "includeFutureOpeningBusinesses": {
+          "description": "Optional. If true, include businesses that are not yet open but will open in the future.",
+          "type": "boolean"
+        },
+        "includePureServiceAreaBusinesses": {
+          "description": "Optional. Include pure service area businesses if the field is set to true. Pure service area business is a business that visits or delivers to customers directly but does not serve customers at their business address. For example, businesses like cleaning services or plumbers. Those businesses do not have a physical address or location on Google Maps. Places will not return fields including `location`, `plus_code`, and other location related fields for these businesses.",
+          "type": "boolean"
         },
         "includedType": {
           "description": "The requested place type. Full list of types supported: https://developers.google.com/maps/documentation/places/web-service/place-types. Only support one included type.",
@@ -1732,6 +2344,14 @@
           "description": "The Unicode country/region code (CLDR) of the location where the request is coming from. This parameter is used to display the place details, like region-specific place name, if available. The parameter can affect results based on applicable law. For more information, see https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html. Note that 3-digit region codes are not currently supported.",
           "type": "string"
         },
+        "routingParameters": {
+          "$ref": "GoogleMapsPlacesV1RoutingParameters",
+          "description": "Optional. Additional parameters for routing to results."
+        },
+        "searchAlongRouteParameters": {
+          "$ref": "GoogleMapsPlacesV1SearchTextRequestSearchAlongRouteParameters",
+          "description": "Optional. Additional parameters proto for searching along a route."
+        },
         "strictTypeFiltering": {
           "description": "Used to set strict type filtering for included_type. If set to true, only results of the same type will be returned. Default to false.",
           "type": "boolean"
@@ -1760,7 +2380,8 @@
               "EV_CONNECTOR_TYPE_CCS_COMBO_2",
               "EV_CONNECTOR_TYPE_TESLA",
               "EV_CONNECTOR_TYPE_UNSPECIFIED_GB_T",
-              "EV_CONNECTOR_TYPE_UNSPECIFIED_WALL_OUTLET"
+              "EV_CONNECTOR_TYPE_UNSPECIFIED_WALL_OUTLET",
+              "EV_CONNECTOR_TYPE_NACS"
             ],
             "enumDescriptions": [
               "Unspecified connector.",
@@ -1772,7 +2393,8 @@
               "Combined Charging System (AC and DC). Based on Type-2 Mennekes connector",
               "The generic TESLA connector. This is NACS in the North America but can be non-NACS in other parts of the world (e.g. CCS Combo 2 (CCS2) or GB/T). This value is less representative of an actual connector type, and more represents the ability to charge a Tesla brand vehicle at a Tesla owned charging station.",
               "GB/T type corresponds to the GB/T standard in China. This type covers all GB_T types.",
-              "Unspecified wall outlet."
+              "Unspecified wall outlet.",
+              "The North American Charging System (NACS), standardized as SAE J3400."
             ],
             "type": "string"
           },
@@ -1812,12 +2434,23 @@
       },
       "type": "object"
     },
+    "GoogleMapsPlacesV1SearchTextRequestSearchAlongRouteParameters": {
+      "description": "Specifies a precalculated polyline from the [Routes API](https://developers.google.com/maps/documentation/routes) defining the route to search. Searching along a route is similar to using the `locationBias` or `locationRestriction` request option to bias the search results. However, while the `locationBias` and `locationRestriction` options let you specify a region to bias the search results, this option lets you bias the results along a trip route. Results are not guaranteed to be along the route provided, but rather are ranked within the search area defined by the polyline and, optionally, by the `locationBias` or `locationRestriction` based on minimal detour times from origin to destination. The results might be along an alternate route, especially if the provided polyline does not define an optimal route from origin to destination.",
+      "id": "GoogleMapsPlacesV1SearchTextRequestSearchAlongRouteParameters",
+      "properties": {
+        "polyline": {
+          "$ref": "GoogleMapsPlacesV1Polyline",
+          "description": "Required. The route polyline."
+        }
+      },
+      "type": "object"
+    },
     "GoogleMapsPlacesV1SearchTextResponse": {
       "description": "Response proto for SearchText. ",
       "id": "GoogleMapsPlacesV1SearchTextResponse",
       "properties": {
         "contextualContents": {
-          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. A list of contextual contents where each entry associates to the corresponding place in the same index in the places field. The contents that are relevant to the `text_query` in the request are preferred. If the contextual content is not available for one of the places, it will return non-contextual content. It will be empty only when the content is unavailable for this place. This list should have as many entries as the list of places if requested.",
+          "description": "Experimental: See https://developers.google.com/maps/documentation/places/web-service/experimental/places-generative for more details. A list of contextual contents where each entry associates to the corresponding place in the same index in the places field. The contents that are relevant to the `text_query` in the request are preferred. If the contextual content is not available for one of the places, it will return non-contextual content. It will be empty only when the content is unavailable for this place. This list will have as many entries as the list of places if requested.",
           "items": {
             "$ref": "GoogleMapsPlacesV1ContextualContent"
           },
@@ -1833,6 +2466,213 @@
             "$ref": "GoogleMapsPlacesV1Place"
           },
           "type": "array"
+        },
+        "routingSummaries": {
+          "description": "A list of routing summaries where each entry associates to the corresponding place in the same index in the `places` field. If the routing summary is not available for one of the places, it will contain an empty entry. This list will have as many entries as the list of places if requested.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1RoutingSummary"
+          },
+          "type": "array"
+        },
+        "searchUri": {
+          "description": "A link allows the user to search with the same text query as specified in the request on Google Maps.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1TransitAgency": {
+      "description": "Represents a transit agency.",
+      "id": "GoogleMapsPlacesV1TransitAgency",
+      "properties": {
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "Agency name (e.g. \"VTA\") in the requested language."
+        },
+        "fareUrl": {
+          "description": "The URL of the agency's fare details page.",
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "GoogleMapsPlacesV1TransitIcon",
+          "description": "Icon identifier for localized branded icon of a transit system (e.g. London Underground) which should be used instead of TransitLine.vehicle_icon in the UI."
+        },
+        "lines": {
+          "description": "The transit lines that are served by this agency.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1TransitLine"
+          },
+          "type": "array"
+        },
+        "url": {
+          "description": "The URL of the agency's homepage.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1TransitIcon": {
+      "description": "Icon for a transit line, vehicle, or agency.",
+      "id": "GoogleMapsPlacesV1TransitIcon",
+      "properties": {
+        "nameIncluded": {
+          "description": "Whether the name is contained in the icon and there is no need to display it next to the icon.",
+          "type": "boolean"
+        },
+        "url": {
+          "description": "The URL of the icon.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1TransitLine": {
+      "description": "Represents a single transit line.",
+      "id": "GoogleMapsPlacesV1TransitLine",
+      "properties": {
+        "backgroundColor": {
+          "description": "The background color of the labels for this transit line in #RRGGBB hex format, e.g. #909CE1. This color can also be used for drawing shapes for this transit line.",
+          "type": "string"
+        },
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The long name for this transit line (e.g. \"Sunnydale local\")."
+        },
+        "icon": {
+          "$ref": "GoogleMapsPlacesV1TransitIcon",
+          "description": "Icon identifier for this particular line (e.g. subway lines in New York)."
+        },
+        "id": {
+          "description": "The id of the transit line that can be used to uniquely identify the line among other transit lines in the same transit station. This identifier is not guaranteed to be stable across different responses.",
+          "type": "string"
+        },
+        "shortDisplayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The short name for this transit line (e.g. \"S2\")."
+        },
+        "textColor": {
+          "description": "The text color of labels for this transit line in #RRGGBB hex format, e.g. #909CE1.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The URL of a webpage with details about this line.",
+          "type": "string"
+        },
+        "vehicleIcon": {
+          "$ref": "GoogleMapsPlacesV1TransitIcon",
+          "description": "Icon identifier for this particular vehicle type."
+        },
+        "vehicleType": {
+          "description": "The type of vehicle using this line.",
+          "enum": [
+            "VEHICLE_TYPE_UNSPECIFIED",
+            "RAIL",
+            "METRO_RAIL",
+            "SUBWAY",
+            "TRAM",
+            "MONORAIL",
+            "HEAVY_RAIL",
+            "COMMUTER_TRAIN",
+            "HIGH_SPEED_TRAIN",
+            "LONG_DISTANCE_TRAIN",
+            "BUS",
+            "INTERCITY_BUS",
+            "TROLLEYBUS",
+            "SHARE_TAXI",
+            "COACH",
+            "FERRY",
+            "CABLE_CAR",
+            "GONDOLA_LIFT",
+            "FUNICULAR",
+            "SPECIAL",
+            "HORSE_CARRIAGE",
+            "AIRPLANE"
+          ],
+          "enumDescriptions": [
+            "Default value when vehicle type is not specified.",
+            "Rail.",
+            "Metro rail.",
+            "Subway.",
+            "Tram.",
+            "Monorail.",
+            "Heavy rail.",
+            "Commuter train.",
+            "High speed train.",
+            "Long distance train.",
+            "Bus.",
+            "Intercity bus.",
+            "Trolleybus.",
+            "Share taxi.",
+            "Coach.",
+            "Ferry.",
+            "Cable car.",
+            "Gondola lift.",
+            "Funicular.",
+            "Special.",
+            "Horse carriage.",
+            "Airplane."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1TransitStation": {
+      "description": "Represents transit-specific information for a place.",
+      "id": "GoogleMapsPlacesV1TransitStation",
+      "properties": {
+        "agencies": {
+          "description": "The transit agencies that serve this station.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1TransitAgency"
+          },
+          "type": "array"
+        },
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The name of the station in the local language."
+        },
+        "stops": {
+          "description": "Transit stops at this station.",
+          "items": {
+            "$ref": "GoogleMapsPlacesV1TransitStop"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1TransitStop": {
+      "description": "Represents a transit stop within a station. This is a specific location where passengers board and alight transit vehicles, such as a platform or bus bay. This is distinct from a `Departure`, which is an event of a vehicle leaving a stop at a specific time.",
+      "id": "GoogleMapsPlacesV1TransitStop",
+      "properties": {
+        "displayName": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The name of the stop."
+        },
+        "id": {
+          "description": "The id of the transit stop that can be used to uniquely identify the stop among other transit stops in the same transit station. This identifier is not guaranteed to be stable across different responses.",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "The stop's location."
+        },
+        "platformCode": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The platform code represented by this stop. It can be formatted in any way. (eg: \"2\", \"Platform 2\", \"2-4\", or \"1x\")."
+        },
+        "signageText": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "The verbatim text written on the signboard for this platform, e.g. \"Towards Central\" or \"East side & Brooklyn\". When `platform_code` is absent, this field is potentially the only identifier for the platform; however, both `platform_code` and `signage_text` may be set simultaneously."
+        },
+        "stopCode": {
+          "$ref": "GoogleTypeLocalizedText",
+          "description": "Human readable identifier of the stop, used by transit agencies to distinguish stops with the same name."
+        },
+        "wheelchairAccessibleEntrance": {
+          "description": "Wheelchair accessibility of this stop. This field indicates whether there is an accessible path from outside the station to the stop. It does not indicate whether it is possible to board a vehicle from the stop.",
+          "type": "boolean"
         }
       },
       "type": "object"
@@ -1907,6 +2747,79 @@
         "units": {
           "description": "The whole units of the amount. For example if `currencyCode` is `\"USD\"`, then 1 unit is one US dollar.",
           "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleTypePostalAddress": {
+      "description": "Represents a postal address, such as for postal delivery or payments addresses. With a postal address, a postal service can deliver items to a premise, P.O. box, or similar. A postal address is not intended to model geographical locations like roads, towns, or mountains. In typical usage, an address would be created by user input or from importing existing data, depending on the type of process. Advice on address input or editing: - Use an internationalization-ready address widget such as https://github.com/google/libaddressinput. - Users should not be presented with UI elements for input or editing of fields outside countries where that field is used. For more guidance on how to use this schema, see: https://support.google.com/business/answer/6397478.",
+      "id": "GoogleTypePostalAddress",
+      "properties": {
+        "addressLines": {
+          "description": "Unstructured address lines describing the lower levels of an address. Because values in `address_lines` do not have type information and may sometimes contain multiple values in a single field (for example, \"Austin, TX\"), it is important that the line order is clear. The order of address lines should be \"envelope order\" for the country or region of the address. In places where this can vary (for example, Japan), `address_language` is used to make it explicit (for example, \"ja\" for large-to-small ordering and \"ja-Latn\" or \"en\" for small-to-large). In this way, the most specific line of an address can be selected based on the language. The minimum permitted structural representation of an address consists of a `region_code` with all remaining information placed in the `address_lines`. It would be possible to format such an address very approximately without geocoding, but no semantic reasoning could be made about any of the address components until it was at least partially resolved. Creating an address only containing a `region_code` and `address_lines` and then geocoding is the recommended way to handle completely unstructured addresses (as opposed to guessing which parts of the address should be localities or administrative areas).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "administrativeArea": {
+          "description": "Optional. Highest administrative subdivision which is used for postal addresses of a country or region. For example, this can be a state, a province, an oblast, or a prefecture. For Spain, this is the province and not the autonomous community (for example, \"Barcelona\" and not \"Catalonia\"). Many countries don't use an administrative area in postal addresses. For example, in Switzerland, this should be left unpopulated.",
+          "type": "string"
+        },
+        "languageCode": {
+          "description": "Optional. BCP-47 language code of the contents of this address (if known). This is often the UI language of the input form or is expected to match one of the languages used in the address' country/region, or their transliterated equivalents. This can affect formatting in certain countries, but is not critical to the correctness of the data and will never affect any validation or other non-formatting related operations. If this value is not known, it should be omitted (rather than specifying a possibly incorrect default). Examples: \"zh-Hant\", \"ja\", \"ja-Latn\", \"en\".",
+          "type": "string"
+        },
+        "locality": {
+          "description": "Optional. Generally refers to the city or town portion of the address. Examples: US city, IT comune, UK post town. In regions of the world where localities are not well defined or do not fit into this structure well, leave `locality` empty and use `address_lines`.",
+          "type": "string"
+        },
+        "organization": {
+          "description": "Optional. The name of the organization at the address.",
+          "type": "string"
+        },
+        "postalCode": {
+          "description": "Optional. Postal code of the address. Not all countries use or require postal codes to be present, but where they are used, they may trigger additional validation with other parts of the address (for example, state or zip code validation in the United States).",
+          "type": "string"
+        },
+        "recipients": {
+          "description": "Optional. The recipient at the address. This field may, under certain circumstances, contain multiline information. For example, it might contain \"care of\" information.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "regionCode": {
+          "description": "Required. CLDR region code of the country/region of the address. This is never inferred and it is up to the user to ensure the value is correct. See https://cldr.unicode.org/ and https://www.unicode.org/cldr/charts/30/supplemental/territory_information.html for details. Example: \"CH\" for Switzerland.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "The schema revision of the `PostalAddress`. This must be set to 0, which is the latest revision. All new revisions **must** be backward compatible with old revisions.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "sortingCode": {
+          "description": "Optional. Additional, country-specific, sorting code. This is not used in most regions. Where it is used, the value is either a string like \"CEDEX\", optionally followed by a number (for example, \"CEDEX 7\"), or just a number alone, representing the \"sector code\" (Jamaica), \"delivery area indicator\" (Malawi) or \"post office indicator\" (C\u00f4te d'Ivoire).",
+          "type": "string"
+        },
+        "sublocality": {
+          "description": "Optional. Sublocality of the address. For example, this can be a neighborhood, borough, or district.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleTypeTimeZone": {
+      "description": "Represents a time zone from the [IANA Time Zone Database](https://www.iana.org/time-zones).",
+      "id": "GoogleTypeTimeZone",
+      "properties": {
+        "id": {
+          "description": "IANA Time Zone Database time zone. For example \"America/New_York\".",
+          "type": "string"
+        },
+        "version": {
+          "description": "Optional. IANA Time Zone Database version number. For example \"2019a\".",
           "type": "string"
         }
       },
